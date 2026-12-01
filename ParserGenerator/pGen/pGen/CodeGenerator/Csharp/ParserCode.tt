@@ -1,0 +1,170 @@
+﻿<#@ template language="C#" #>
+<#@ assembly name="System.Core" #>
+<#@ import namespace="System.Linq" #>
+<#@ import namespace="System.Text" #>
+<#@ import namespace="System.Collections.Generic" #>
+
+<#if(Language==ParserGenerator.OutputLanguage.Cs){#>
+
+
+using System;
+using System.Collections.Generic; 
+using System.Collections; 
+using System.Text;  
+using System.IO;
+using ParserUtilities;
+using AttributeVertex = ParserUtilities.WeightedVertex<Parser.NonTerminal.EvaluateAttribute>;
+
+
+
+namespace Parser
+{
+    class Parser 
+    {
+
+        public void Parse(TextReader code,Environment env)
+        {
+            N_Goal sret = sa.AnalyzeSyntax(code,env);
+            if (env.ErrorFlag)
+                throw new ErrorException("Errors Occured during syntax analysis");
+			
+			<#if(FormRecursiveEvaluator){#>
+
+			<#foreach(var index in goalEvaluateNums){#>
+			sret.Evaluate<#= index #>(env);
+			<#}#>
+
+			<#}#>
+
+			<#if(FormRuntimeEvaluator){#>
+			
+			//if run time dependecy
+            DiGraph g= sa.AttributeGraph;
+            g.TopologicalOrderSort(new EvaluatorVisitor(env));
+        
+            if (env.ErrorFlag)
+                throw new ErrorException("Errors Occured during attribute evaluation");
+
+			<#}#>
+
+		}
+        protected SyntaxAnalyzer sa = new SyntaxAnalyzer();
+    }
+    public class ErrorException : Exception
+    {
+        public ErrorException(string errDesc)
+            :
+            base(errDesc)
+        {
+        }
+    }
+
+
+
+	<#if(FormRuntimeEvaluator){#>
+	public class EvaluatorVisitor : ParserUtilities.Visitor<ParserUtilities.Vertex>
+    {
+        
+        public EvaluatorVisitor(Environment environ)
+        {
+            env = environ;
+        }
+        public void Visit(ParserUtilities.Vertex obj)
+        {
+            AttributeVertex vertex = (AttributeVertex)obj;
+            vertex.Key(env);
+        }
+        
+        public bool HasDone()
+        {
+            return false;
+        }
+        Environment env = null;  
+    }
+
+	<#}#>
+}
+
+<#}#>
+
+
+<#if(Language==ParserGenerator.OutputLanguage.Cpp){#>
+
+export module Parser;
+
+export import :SyntaxAnalyzer;
+import :DiGraph;
+
+import std;
+
+using namespace std;
+using namespace ParserUtilities;
+
+export namespace Parser
+{
+
+    <#if(FormRuntimeEvaluator){#>
+
+    template<EnvironmentBase Environment>
+	class EvaluatorVisitor : ParserUtilities::Visitor<ParserUtilities::Vertex>
+    {
+        public:
+        EvaluatorVisitor(Environment& envRef)
+		:env(envRef)
+        {
+        }
+        void Visit(ParserUtilities::Vertex& vert) override
+        {
+            NonTerminal::AVertex& vertex = (NonTerminal::AVertex&)vert;
+            auto obj = vertex.GetKey().first;
+            auto func = vertex.GetKey().second;
+            (obj->*func)(env);
+        }
+        
+        bool HasDone() const override
+        {
+            return false;
+        }
+        Environment& env;  
+    };
+
+	<#}#>
+
+    template<std::ranges::forward_range InRng,EnvironmentBase Environment>
+    requires std::is_same_v<char32_t, std::ranges::range_value_t<InRng>>
+    class Parser final
+    {
+        public:
+		void Parse(InRng& code, Environment& env)
+        {
+            N_Goal<Environment>& sret = *sa.AnalyzeSyntax(code,env);
+            if (env.GetErrorFlag())
+                throw ErrorException("Errors Occured during syntax analysis");
+			
+			<#if(FormRecursiveEvaluator){#>
+
+			<#foreach(var index in goalEvaluateNums){#>
+			sret.Evaluate<#= index #>(env);
+			<#}#>
+
+			<#}#>
+
+			<#if(FormRuntimeEvaluator){#>
+			
+			//if run time dependecy
+            DiGraph& g= sa.attributeGraph;
+			EvaluatorVisitor ev {env};
+            g.TopologicalOrderSort((Visitor<Vertex>&)ev);
+
+            delete &sret;
+        
+            if (env.GetErrorFlag())
+                throw ErrorException("Errors Occured during attribute evaluation");
+
+			<#}#>
+		}
+        protected:
+		SyntaxAnalyzer<InRng,Environment> sa;
+    };
+}
+<#}#>

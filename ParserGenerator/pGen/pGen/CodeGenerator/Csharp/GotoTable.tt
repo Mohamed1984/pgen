@@ -1,0 +1,71 @@
+﻿<#@ template language="C#" #>
+<#@ assembly name="System.Core" #>
+<#@ import namespace="System.Linq" #>
+<#@ import namespace="System.Text" #>
+<#@ import namespace="System.Collections.Generic" #>
+
+<#if(Language==ParserGenerator.OutputLanguage.Cs){#>
+
+using System.Collections.Generic; 
+using System.Text;
+using NTList = System.Collections.Generic.SortedList<Parser.NonTerminalTypes, int>;
+
+namespace Parser
+{ 
+    class GotoTable
+    {
+        public GotoTable()
+        {
+            NTList state;
+
+			<#foreach(var e in gotoTable){#>
+			state = new NTList();
+            gotoTable[<#=e.index#>] = state;
+			<#foreach(var t in e.transitions){#>
+			gotoTable[<#=e.index#>][NonTerminalTypes.<#=t.Key #>]=<#=t.Value#>;
+			<#}#>
+			<#}#>
+
+		}
+        public int Goto(int state, NonTerminalTypes ntType)
+        {
+            NTList st = gotoTable[state];
+            return st[ntType];
+        }
+        //used as double index [state][nonterminal index]
+
+		private NTList[] gotoTable = new NTList[<#=gotoTableSize#>];
+
+	}
+}
+<#}#>
+
+<#if(Language==ParserGenerator.OutputLanguage.Cpp){#>
+
+export module Parser:GotoTable;
+export import :NonTerminal;
+
+import std;
+using namespace std;
+
+typedef  map<Parser::NonTerminalTypes, int> NTList;
+
+namespace Parser
+{
+    class GotoTable final
+    {
+        public:
+        static int Goto(int state, NonTerminalTypes ntType)
+        {
+            return gotoTable[state].at(ntType);
+        }
+        //used as double index [state][nonterminal index]
+        private:
+        static const inline NTList gotoTable[<#=gotoTableSize#>]{
+        <#foreach(var e in gotoTable){#>
+        {<#foreach(var t in e.transitions){#>std::pair(NonTerminalTypes::<#=t.Key #>,<#=t.Value#>),<#}#>},
+<#}#>
+       };
+	};
+}
+<#}#>

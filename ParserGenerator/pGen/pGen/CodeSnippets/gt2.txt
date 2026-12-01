@@ -1,0 +1,7 @@
+ }
+        public int Goto(int state, NonTerminalTypes ntType)
+        {
+            NTList st = gotoTable[state];
+            return st[ntType];
+        }
+        //used as double index [state][nonterminal index]

@@ -1,0 +1,129 @@
+enum DFAStateTypes
+    {
+        NORMAL, MARK, ACCEPTING, MARKACCEPTING, ACCEPTINGMARKED, MARKACCEPTINGMARKED
+    };
+    #region DFAStates
+
+    interface IDFAAcceptingState
+    {
+        int CodeIndex
+        {
+            get;
+        }
+    }
+    class DFAState
+    {
+        public DFAState()
+        {
+
+        }
+        public virtual DFAStateTypes Type
+        {
+            get
+            {
+                return DFAStateTypes.NORMAL;
+            }
+        }
+    }
+    class DFAMarkState : DFAState
+    {
+        public override DFAStateTypes Type
+        {
+            get
+            {
+                return DFAStateTypes.MARK;
+            }
+        }
+        public int[] MarkCodeIndices;
+    }
+
+
+    class DFAAcceptingState : DFAState, IDFAAcceptingState
+    {
+        public DFAAcceptingState(int codeFunctionIndex)
+        {
+
+            codeIndex = codeFunctionIndex;
+        }
+        public override DFAStateTypes Type
+        {
+            get
+            {
+                return DFAStateTypes.ACCEPTING;
+            }
+        }
+        public int CodeIndex
+        {
+            get
+            {
+                return codeIndex;
+            }
+        }
+        private int codeIndex;
+    }
+    class DFAMarkAcceptingState : DFAAcceptingState
+    {
+        public DFAMarkAcceptingState(int codeFunctionIndex)
+            : base(codeFunctionIndex)
+        {
+
+        }
+        public override DFAStateTypes Type
+        {
+            get
+            {
+                return DFAStateTypes.MARKACCEPTING;
+            }
+        }
+    }
+
+    class DFAAcceptingMarkedState : DFAMarkState, IDFAAcceptingState
+    {
+        public DFAAcceptingMarkedState(int codeFunctionIndex)
+        {
+
+            codeIndex = codeFunctionIndex;
+        }
+        public override DFAStateTypes Type
+        {
+            get
+            {
+                return DFAStateTypes.ACCEPTINGMARKED;
+            }
+        }
+        public int CodeIndex
+        {
+            get
+            {
+                return codeIndex;
+            }
+        }
+        private int codeIndex;
+    }
+    class DFAMarkAcceptingMarkedState : DFAMarkState, IDFAAcceptingState
+    {
+        public DFAMarkAcceptingMarkedState(int codeFunctionIndex)
+        {
+            codeIndex = codeFunctionIndex;
+        }
+        public override DFAStateTypes Type
+        {
+            get
+            {
+                return DFAStateTypes.MARKACCEPTINGMARKED;
+            }
+        }
+
+        public int CodeIndex
+        {
+            get
+            {
+                return codeIndex;
+            }
+        }
+        private int codeIndex;
+
+    }
+    #endregion
+
+}

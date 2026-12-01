@@ -1,0 +1,2 @@
+..\pGen\pGen\bin\x64\Debug\net6.0\pgen grammar_cs.txt sampleLanguage\sampleLanguage\Parser /cs /details
+..\pGen\pGen\bin\x64\Debug\net6.0\pgen grammar_cpp.txt sampleLanguage\sampleLanguage_cpp\Parser /cpp /details

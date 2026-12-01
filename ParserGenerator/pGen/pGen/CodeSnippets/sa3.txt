@@ -1,0 +1,101 @@
+);
+                        else
+                        {
+                            popnum = nt.GetPopNum();
+                            for (int i = 0; i < popnum; i++)
+                                phraseStack.Pop();
+                        }
+
+                        for (int i = 0; i < popnum; i++)
+                            stateStack.Pop();
+
+                        int gotoState = gotoTable.Goto(stateStack.Peek(), nt.NonTerminalType);
+                        phraseStack.Push(nt);
+                        stateStack.Push(gotoState);
+                        if (errorRecoveryMode)
+                            errorStackOffset -= popnum - 1;
+                        break;
+                    case ACTION_TYPE.Error:
+                        env.ErrorFlag = true;
+                        if (errorRecoveryMode == false)
+                        {
+                            while (phraseStack.Count > 0)
+                            {
+                                int state = stateStack.Peek();
+                                if (Array.BinarySearch<int>(syncList, state) > 0)
+                                    break;
+
+                                phraseStack.Pop();
+                                stateStack.Pop();
+                            }
+                            errorRecoveryMode = true;
+                            //push error keyword
+                            tok.TokenType = TOKENS._ERROR;
+                            errorStackOffset = -1;
+                        }
+                        else
+                        {
+                            for (int i = 0; i < errorStackOffset; i++)
+                            {
+                                stateStack.Pop();
+                                phraseStack.Pop();
+                            }
+                            if (tok.TokenType == TOKENS._EOF && phraseStack.Count == 0)
+                            {
+                                throw new ErrorException("unexpected end of file");
+                            }
+                            if (tok.TokenType == TOKENS._EOF)
+                            {
+                                //remove error keyword and state
+                                ParseElement errorTerm = phraseStack.Pop();
+                                stateStack.Pop();
+                                //remove all states until next synchronizing state or empty phrase stack
+                                while (phraseStack.Count > 0)
+                                {
+                                    phraseStack.Pop();
+                                    stateStack.Pop();
+                                    int state = stateStack.Peek();
+                                    if (Array.BinarySearch<int>(syncList, state) > 0)
+                                        break;
+                                }
+                                tok = (Terminal)errorTerm;
+                                errorStackOffset = -1;
+                            }
+                            else
+                            {
+                                tok = la.GetToken();
+                                errorStackOffset = 0;
+                            }
+                        }
+                        break;
+                    case ACTION_TYPE.ErrorReduce:
+                        //must be in error recovery state
+                        Debug.Assert(errorRecoveryMode == true,
+                            "illegal ErrorReduce", "Error reduction can occur only in error recovery mode");
+                        errorRecoveryMode = false;
+                        ErrorReduceAction erAction = (ErrorReduceAction)ac;
+                        erAction.ErrRoutine();
+                        break;
+                    case ACTION_TYPE.ErrorPatternReduce:
+                        if (errorRecoveryMode == false)
+                        {
+                            ErrorPatternReduceAction epr =
+                                (ErrorPatternReduceAction)ac;
+
+
+
+                            epr.ErrRoutine();
+                        }
+                        else
+                            goto case ACTION_TYPE.Error;
+                        break;
+                }
+            }
+        }
+        /*private string getTokenName(TOKENS tokenID)
+        {
+			int tokIndex=Array.BinarySearch(tokensIDs,tokenID);
+			return tokensNames[tokIndex];
+        }*/
+
+        //put error routines here

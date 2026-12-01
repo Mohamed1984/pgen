@@ -1,0 +1,93 @@
+﻿<#@ template language="C#" #>
+<#@ assembly name="System.Core" #>
+<#@ import namespace="System.Linq" #>
+<#@ import namespace="System.Text" #>
+<#@ import namespace="System.Collections.Generic" #>
+<#@ import namespace="ParserGenerator.SyntaxAnalysisToolSet" #>
+
+<#if(Language==ParserGenerator.OutputLanguage.Cs){#>
+
+using System;
+
+namespace Parser
+{ 
+	
+	public enum TOKENS:ushort
+	{
+		<#int i=0;
+		foreach(var t in DeclaredTerminalNames){#>
+		<#=t#>=<#=i#>,
+		<#i++;
+		}
+		
+		foreach(var t in InlineTerminalNames){#>
+		<#=t#>=<#=i#>,
+		<#i++;
+		}
+		#>
+	}
+
+    public class Terminal : ParseElement
+    {
+        public int FileOffset { get; set; }
+
+        public char[] LexVal { get; set; }
+
+        public TOKENS TokenType { get; set; }
+    }
+}
+
+
+
+
+
+
+<#}#>
+<#if(Language==ParserGenerator.OutputLanguage.Cpp){#>
+
+
+export module Parser:Terminal;
+
+export import :ParseElement;
+
+namespace Parser
+{
+
+<#int nt=0;#>
+	enum TOKENS
+	{
+		<#int i=0;
+		foreach(var t in DeclaredTerminalNames){#>
+		<#=t#>=<#=i#>,
+		<#i++;
+		}
+		nt=i;
+		foreach(var t in InlineTerminalNames){#>
+		<#=t#>=<#=i#>,
+		<#i++;
+		}
+		#>
+	};
+
+    class Terminal : public ParseElement
+    {
+    public:
+		Terminal()
+		{
+			LexVal=0;
+		}
+        int FileOffset;
+
+        const char32_t* LexVal;
+        int LexValLength;
+
+        TOKENS TokenType;
+		virtual ~Terminal()
+		{
+			if((int)TokenType < <#=nt#>)
+				delete[] LexVal;
+		}
+    };
+}
+
+<#}#>

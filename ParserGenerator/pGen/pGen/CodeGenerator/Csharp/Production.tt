@@ -1,0 +1,296 @@
+﻿<#@ template language="C#" #>
+<#@ assembly name="System.Core" #>
+<#@ import namespace="System.Linq" #>
+<#@ import namespace="System.Text" #>
+<#@ import namespace="System.Collections.Generic" #>
+
+<#if(Language==ParserGenerator.OutputLanguage.Cs){#>
+
+<#=env.headCode#>
+  
+using System;  
+using System.Collections.Generic;  
+using System.Text;
+using ParserUtilities;
+
+namespace Parser
+{
+	
+	class <#=productionName#>:  <#=baseNTType#>
+	{
+		//production elements
+		<#foreach(var e in productionElements){#>
+		public <#=e.typeName#> <#=e.varName#>;
+		<#}#>
+		
+		//runtime evaluation functions
+		<#foreach(var f in runtimeEvalFunctions){#>
+		public <#if(f.isOverride){#> override <#}#> void <#=f.name#> (Environment env)
+		{
+			<#=f.baseNTType#> <#=f.baseNTName#> = this;
+			<#=f.assocCode#>
+		}
+		<#}#>
+
+
+		//recursive evaluation functions
+		<#foreach(var f in recursiveEvalFunctions){#>
+		public override void Evaluate<#=f.index#>(Environment env)
+		{
+			<#=f.baseNTType#> <#=f.baseNTName#> = this;
+			<#foreach(var op in f.operations){
+				if(op.isEvalFunction==false){#>
+			{
+				<#=op.assocCode#>
+			}
+				<#}
+				else{#>
+			<#=op.evalObjectName#>.Evaluate<#=op.evalFuncIndex#>(env);
+				<#}#>
+			<#}#>
+
+			<#foreach(var v in f.varsToNull){#>
+
+			<#=v#> = null ;
+			<#}#>
+		}
+		<#}#>
+
+		
+		public override int OnParse(Stack<ParseElement> phraseStack,Environment env,NonTerminal baseNT <#if(FormRuntimeEvaluator){#>, ParserUtilities.DiGraph attrGraph<#}#>)
+		{
+			<#=baseNTType#>  <#=baseNTName#>  = this;
+
+			<#foreach(var pop in onParsePopLines){#>
+			<#if(pop.writeType){#> <#=pop.type#> <#}#> <#=pop.varName#> = ( <#=pop.type#> ) phraseStack.Pop();
+			<#}#>
+
+			<#=assocCode#>
+
+			<#foreach(var op in onParseRecursiveOps){
+				if(op.isEvalFunction==false){#>
+			{
+				<#=op.assocCode#>
+			}
+			<#}
+				else{#>
+			<#=op.evalObjectName#>.Evaluate<#=op.evalFuncIndex#>(env);
+				<#}#>
+			<#}#>
+
+			<#foreach(var v in thisNTVertexAsssignments){#>
+				<#=v.attributeName#>.Key = <#=v.attributeValue#>; 
+			<#}#>
+
+			<#foreach(var v in otherNTVertexAsssignments){#>
+				<#=v.objectName#>.<#=v.attributeName#>.Key = <#=v.attributeValue#>; 
+			<#}#>
+
+			<#foreach(var v in addedVertices){#>
+			attrGraph.AddVertex(<#=v#>);
+			<#}#>
+
+			<#foreach(var e in addedEdges){#>
+			attrGraph.AddEdge(new Edge(<#=e.sourceObj#>.<#=e.sourceVert#>,
+				<#=e.dstObj#>.<#=e.dstVert#>));
+			<#}#>
+
+			return <#=OnParsePopNum #>;
+		}
+
+
+		public override int GetPopNum()
+        {
+            return <#=OnParsePopNum #>;
+        }
+	}
+}
+<#}#>
+
+<#if(Language==ParserGenerator.OutputLanguage.Cpp){#>
+module;
+
+export module Parser:<#=productionName#>;
+
+export import :Terminal;
+export import :NonTerminal;
+import :<#=baseNTType#>;
+import :DiGraph;
+
+<#foreach(var e in productionElements){
+if(e.typeName.StartsWith("N_"))
+{
+#>
+		import :<#=e.typeName#>;
+		<#}
+		}#>
+
+<#foreach(var p in onParsePopLines)
+{
+if(p.type.StartsWith("N_"))
+{#>
+
+import :<#=p.type#>;
+
+<#}
+}#>
+
+import std;
+
+<#=env.headCode#>
+
+using namespace std;
+using namespace ParserUtilities;
+
+namespace Parser
+{
+	template<EnvironmentBase Environment>
+	class <#=productionName#> final: public <#=baseNTType#><Environment>
+	{
+		public:
+		//production elements
+		<#foreach(var e in productionElements){
+		var fullTypeName=e.typeName;
+		if(e.isTerminal==false)
+			fullTypeName=e.typeName+"<Environment>";
+		#>
+		<#=fullTypeName#> * ______<#=e.varName#>_______ptr=nullptr;
+		<#}#>
+		
+		//runtime evaluation functions
+		<#foreach(var f in runtimeEvalFunctions){#>
+		void  <#=f.name#> (Environment& env) <#if(f.isOverride){#> override <#}#>
+		{
+			<#=f.baseNTType#><Environment>& <#=f.baseNTName#> = *this;
+
+			<#foreach(var pop in onParsePopLines){#>
+			<#if(!pop.writeType){#> 
+			<#=pop.cppPopTypeName()#>& <#=pop.varName#> = *______<#=pop.varName#>_______ptr;
+			<#}
+			}#>
+
+			<#=f.assocCode#>
+		}
+		<#}#>
+
+
+		//recursive evaluation functions
+		<#foreach(var f in recursiveEvalFunctions){#>
+		void Evaluate<#=f.index#>(Environment& env) override
+		{
+			<#=f.baseNTType#><Environment>& <#=f.baseNTName#> = *this;
+			<#foreach(var op in f.operations){
+				if(op.isEvalFunction==false){#>
+			{
+				<#=op.assocCode#>
+			}
+				<#}
+				else{#>
+
+			auto&	<#=op.evalObjectName#>= *______<#=op.evalObjectName#>_______ptr;
+			<#=op.evalObjectName#>.Evaluate<#=op.evalFuncIndex#>(env);
+				<#}#>
+			<#}#>
+
+			<#foreach(var v in f.varsToNull){#>
+			delete ______<#=v#>_______ptr ;
+			______<#=v#>_______ptr=nullptr;
+			<#}#>
+		}
+		<#}#>
+
+		
+		int OnParse(stack<ParseElement*>& phraseStack,Environment& env,NonTerminal<Environment>& baseNT <#if(FormRuntimeEvaluator){#>, ParserUtilities::DiGraph& attrGraph<#}#>) override
+		{
+			<#=baseNTType#><Environment>&  <#=baseNTName#>  = *this;
+
+			<#foreach(var pop in onParsePopLines){
+			#>
+			<#if(pop.writeType){#> auto& <#=pop.varName#> = *( <#=pop.cppPopTypeName()#>* ) phraseStack.top();  <#}#>
+
+			<#if(!pop.writeType){
+			
+			#>______<#=pop.varName#>_______ptr = ( <#=pop.cppPopTypeName()#>* ) phraseStack.top();
+			auto& <#=pop.varName#> = *______<#=pop.varName#>_______ptr;
+			<#}
+
+			#>phraseStack.pop();
+			<#}#>
+
+			<#=assocCode#>
+
+			<#foreach(var op in onParseRecursiveOps){
+				if(op.isEvalFunction==false){#>
+			{
+				<#=op.assocCode#>
+			}
+			<#}
+				else{
+				
+				#><#=op.evalObjectName#>.Evaluate<#=op.evalFuncIndex#>(env);
+				<#}#>
+			<#}#>
+
+
+			<#foreach(var v in addedVertices){
+			
+			#><#=v#>=&attrGraph.AddVertex(pair<NonTerminal*,EvaluateAttribute>(nullptr,nullptr));
+			<#}#>
+
+
+			<#
+			int vcounter=0;
+			foreach(var v in thisNTVertexAsssignments){
+			#>auto& key<#=vcounter#>=<#=v.attributeName#>->GetKey(); 
+			key<#=vcounter#>.first=this;
+			key<#=vcounter#>.second=(EvaluateAttribute)&<#=productionName#>::<#=v.attributeValue#>;
+			<#vcounter++;
+			}#>
+
+			<#foreach(var v in otherNTVertexAsssignments){
+			#>auto& key<#=vcounter#>=<#=v.objectName#>.<#=v.attributeName#>->GetKey();
+			key<#=vcounter#>.first=(NonTerminal*)this;
+			key<#=vcounter#>.second=(EvaluateAttribute)&<#=productionName#>::<#=v.attributeValue#>;
+			<#vcounter++;
+			
+
+			}#>
+
+			<#foreach(var e in addedEdges){
+			#>attrGraph.AddEdge(*<#=e.sourceObj#>.<#=e.sourceVert#>,*<#=e.dstObj#>.<#=e.dstVert#>);
+			<#}#>
+
+			<#
+			foreach(var pop in onParsePopLines){#>
+			<#if(pop.writeType){#> 
+			delete &<#=pop.varName#>;  
+			<#}
+			}#>
+
+
+			<#foreach(var v in onParseVarsToNull){#>
+			delete ______<#=v#>_______ptr ;
+			______<#=v#>_______ptr=nullptr;
+			<#}#>
+
+			return <#=OnParsePopNum #>;
+		}
+
+
+		int GetPopNum() override
+        {
+            return <#=OnParsePopNum #>;
+        }
+
+		virtual ~<#=productionName#>()
+		{
+			<#foreach(var pop in onParsePopLines)
+			{
+			if(!pop.writeType){
+			#>delete ______<#=pop.varName#>_______ptr;
+			<#}
+			}#>
+		}
+	};
+}
+<#}#>

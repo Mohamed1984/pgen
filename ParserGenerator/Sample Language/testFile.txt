@@ -1,0 +1,8 @@
+number a := 6;
+number b := 30;
+input number q;
+number c;
+%
+c := a+b+q;
+output c;
+%

@@ -1,0 +1,92 @@
+  }
+    enum ACTION_TYPE
+    {
+        Shift, Reduce, Accept, Error, ErrorReduce, ErrorPatternReduce
+    };
+    abstract class Action
+    {
+        public abstract ACTION_TYPE ActionType
+        {
+            get;
+        }
+    }
+    class ShiftAction : Action
+    {
+        public ShiftAction(int sstate)
+        {
+            ShiftState = sstate;
+        }
+        public override ACTION_TYPE ActionType
+        {
+            get
+            {
+                return ACTION_TYPE.Shift;
+            }
+        }
+
+        public int ShiftState;
+    }
+    class ReduceAction : Action
+    {
+        public ReduceAction(ActionTable.NonTerminalCreator ntc)
+        {
+            CreateNonTerminal = ntc;
+        }
+        public override ACTION_TYPE ActionType
+        {
+            get
+            {
+                return ACTION_TYPE.Reduce;
+            }
+        }
+
+        public ActionTable.NonTerminalCreator CreateNonTerminal;
+    }
+    class AcceptAction : Action
+    {
+        public override ACTION_TYPE ActionType
+        {
+            get { return ACTION_TYPE.Accept; }
+        }
+    }
+
+    class ErrorAction : Action
+    {
+        public override ACTION_TYPE ActionType
+        {
+            get { return ACTION_TYPE.Error; }
+        }
+    }
+
+    class ErrorReduceAction : Action
+    {
+        public ErrorReduceAction(ErrorRoutine errRoutine)
+        {
+            ErrRoutine = errRoutine;
+        }
+        public override ACTION_TYPE ActionType
+        {
+            get { return ACTION_TYPE.ErrorReduce; }
+        }
+
+
+        public ErrorRoutine ErrRoutine;
+    }
+
+    class ErrorPatternReduceAction : Action
+    {
+        public ErrorPatternReduceAction(ErrorRoutine errRoutine)
+        {
+            ErrRoutine = errRoutine;
+        }
+
+        public override ACTION_TYPE ActionType
+        {
+            get
+            {
+                return ACTION_TYPE.ErrorPatternReduce;
+            }
+        }
+        public ErrorRoutine ErrRoutine;
+    }
+}

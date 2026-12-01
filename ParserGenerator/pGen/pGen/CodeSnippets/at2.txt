@@ -1,0 +1,18 @@
+}
+        public Action GetAction(int state, TOKENS tokenType)
+        {
+            int actionIndex = actionTable[state].IndexOfKey(tokenType);
+            if (actionIndex != -1)
+            {
+                return actionTable[state].Values[actionIndex];
+            }
+            else
+                return new ErrorAction();
+        }
+
+        public delegate void ErrorRoutine();
+
+        public delegate NonTerminal NonTerminalCreator();
+
+        // Array of states
+        //write state number here

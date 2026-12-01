@@ -1,0 +1,99 @@
+% Attribute example: the calculator again, but the data flow is declared explicitly with
+  dependency relations ("-->") instead of relying on the order in which actions run. %
+
+## RegExpressions
+
+digit  = "0"|"1"|"2"|"3"|"4"|"5"|"6"|"7"|"8"|"9";
+number = digit+ ("." digit+)?;
+ws     = (" " | \x0009 | \x000D | \x000A)+;
+
+##!
+
+## RegExpression Actions
+
+ws
+$$
+
+number
+$
+	tok.LexVal = new char[lexEnd - lexStart];
+	Array.Copy(lexData, lexStart, tok.LexVal, 0, lexEnd - lexStart);
+	return tok;
+$
+
+Error
+$
+	env.ErrorFlag = true;
+	Console.WriteLine("Line " + tok.LineNo + ": unexpected character '" + lexData[lexStart] + "'");
+$
+
+##!
+
+## Productions
+
+Goal = expr ";" ;
+>expr.value : double;
+$
+	env.Result = expr.value;
+$
+
+expr = expr "+" expr ;
+$$
+>expr.value --> expr_1.value, expr_2.value ;
+$
+	value = expr_1.value + expr_2.value;
+$
+
+expr = expr "-" expr ;
+$$
+>expr.value --> expr_1.value, expr_2.value ;
+$
+	value = expr_1.value - expr_2.value;
+$
+
+expr = expr "*" expr ;
+$$
+>expr.value --> expr_1.value, expr_2.value ;
+$
+	value = expr_1.value * expr_2.value;
+$
+
+expr = expr "/" expr ;
+$$
+>expr.value --> expr_1.value, expr_2.value ;
+$
+	value = expr_1.value / expr_2.value;
+$
+
+expr = "(" expr ")" ;
+$$
+>expr.value --> expr_1.value ;
+$
+	value = expr_1.value;
+$
+
+expr = number ;
+$$
+>expr.value --> ;
+$
+	value = double.Parse(new string(number.LexVal), System.Globalization.CultureInfo.InvariantCulture);
+$
+
+##!
+
+## Error Handling
+
+Goal = Error ";" ;
+$
+	Console.WriteLine("Line " + Error.LineNo + ": syntax error, expression skipped");
+$
+
+##!
+
+##Settings
+
+#Prec "+", "-" ;
+#Prec "*", "/" ;
+#Left "+", "-", "*", "/" ;
+
+##!

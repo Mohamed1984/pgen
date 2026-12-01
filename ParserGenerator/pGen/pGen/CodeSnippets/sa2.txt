@@ -1,0 +1,31 @@
+
+        public N_Goal AnalyzeSyntax()
+        {
+            actionTable = new ActionTable(this);
+            stateStack.Push(0);
+            tok = la.GetToken();
+            bool errorRecoveryMode = false;
+            int errorStackOffset = 0;
+            while (true)
+            {
+                Action ac = actionTable.GetAction(stateStack.Peek(), tok.TokenType);
+                switch (ac.ActionType)
+                {
+                    case ACTION_TYPE.Shift:
+                        phraseStack.Push(tok);
+                        ShiftAction sa = (ShiftAction)ac;
+                        stateStack.Push(sa.ShiftState);
+                        tok = la.GetToken();
+                        if (errorRecoveryMode)
+                            errorStackOffset++;
+                        break;
+                    case ACTION_TYPE.Accept:
+                        return (N_Goal)phraseStack.Pop();
+
+                    case ACTION_TYPE.Reduce:
+                        ReduceAction ra = (ReduceAction)ac;
+                        NonTerminal nt = ra.CreateNonTerminal();
+                        int popnum;
+
+                        if (env.ErrorFlag == false)
+                            popnum = nt.OnParse(phraseStack, env, nt

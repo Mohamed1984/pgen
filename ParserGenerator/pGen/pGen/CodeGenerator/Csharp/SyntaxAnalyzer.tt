@@ -1,0 +1,541 @@
+﻿<#@ template language="C#" #>
+<#@ assembly name="System.Core" #>
+<#@ import namespace="System.Linq" #>
+<#@ import namespace="System.Text" #>
+<#@ import namespace="System.Collections.Generic" #>
+
+<#if(Language==ParserGenerator.OutputLanguage.Cs){#>
+
+<#=env.headCode#>
+
+using System;  
+using System.Collections.Generic; 
+using System.Text;
+using ParserUtilities;
+using System.Diagnostics;
+using System.IO;
+
+
+using AttributeVertex = ParserUtilities.WeightedVertex<Parser.NonTerminal.EvaluateAttribute>;
+
+
+namespace Parser
+{
+    
+    class SyntaxAnalyzer
+    {
+        public SyntaxAnalyzer()
+        {
+            actionTable = new ActionTable(this);
+			<#if(FormRuntimeEvaluator){#>
+			attributeGraph = new DiGraphAsList();
+			<#}#>
+			<#foreach (var e in inlineTokenMap){#>
+                inlineTokenMap["<#= e.Key#>"] = TOKENS.<#=e.Value#>;
+            <#}#>
+		}
+		
+        public N_Goal AnalyzeSyntax(TextReader code,Environment env)
+        {
+            la.Init(code);
+            stateStack.Clear();
+            phraseStack.Clear();
+            stateStack.Push(0);
+            var tok = la.GetToken(env);
+            var errorRecoveryMode = false;
+            int errorStackOffset = 0;
+            while (true)
+            {
+                Action ac = actionTable.GetAction(stateStack.Peek(), tok.TokenType);
+                switch (ac.ActionType)
+                {
+                    case ACTION_TYPE.Shift:
+                        phraseStack.Push(tok);
+                        ShiftAction sa = (ShiftAction)ac;
+                        stateStack.Push(sa.ShiftState);
+                        tok = la.GetToken(env);
+                        if (errorRecoveryMode)
+                            errorStackOffset++;
+                        break;
+                    case ACTION_TYPE.Accept:
+                        return (N_Goal)phraseStack.Pop();
+
+                    case ACTION_TYPE.Reduce:
+                        ReduceAction ra = (ReduceAction)ac;
+                        NonTerminal nt = ra.CreateNonTerminal();
+                        int popnum;
+
+                        if (env.ErrorFlag == false)
+                            popnum = nt.OnParse(phraseStack, env, nt <#if (FormRuntimeEvaluator){#> , attributeGraph <#}#> );
+                        else
+                        {
+                            popnum = nt.GetPopNum();
+                            for (int i = 0; i < popnum; i++)
+                                phraseStack.Pop();
+                        }
+
+                        for (int i = 0; i < popnum; i++)
+                            stateStack.Pop();
+
+                        int gotoState = gotoTable.Goto(stateStack.Peek(), nt.NonTerminalType);
+                        phraseStack.Push(nt);
+                        stateStack.Push(gotoState);
+                        if (errorRecoveryMode)
+                            errorStackOffset -= popnum - 1;
+                        break;
+                    case ACTION_TYPE.ErrorReduce:
+                        //must be in error recovery state
+                        Debug.Assert(errorRecoveryMode == true,
+                            "illegal ErrorReduce", "Error reduction can occur only in error recovery mode");
+                        errorRecoveryMode = false;
+                        ErrorReduceAction erAction = (ErrorReduceAction)ac;
+                        erAction.ErrRoutine(env);
+                        break;
+                    case ACTION_TYPE.ErrorPatternReduce:
+						env.ErrorFlag=true;
+                        {
+                            ErrorPatternReduceAction epr =
+                                (ErrorPatternReduceAction)ac;
+
+
+
+                            epr.ErrRoutine(env);
+                        }
+                        break;
+					case ACTION_TYPE.Error:
+                        env.ErrorFlag=true;
+                        if (errorRecoveryMode == false)
+                        {
+                            while (phraseStack.Count > 0)
+                            {
+                                int state = stateStack.Peek();
+                                if (Array.BinarySearch(syncList, state) >= 0)
+                                    break;
+                                phraseStack.Pop();
+                                stateStack.Pop();
+                            }
+                            errorRecoveryMode = true;
+                            //push error keyword
+                            tok.TokenType = TOKENS._ERROR;
+                            errorStackOffset = -1;
+                        }
+                        else
+                        {
+                            for (int i = 0; i < errorStackOffset; i++)
+                            {
+                                stateStack.Pop();
+                                phraseStack.Pop();
+                            }
+                            //assert(phraseStack.top->TokenType == TOKENS::_ERROR);
+                            //if direct double error simply skip the current input token
+                            if (errorStackOffset == 0 && tok.TokenType != TOKENS._EOF)//Error token is on top of stack// && tokPtr->TokenType!=TOKENS::_EOF)
+                                tok = la.GetToken(env);
+                            else if (errorStackOffset < 0 && tok.TokenType != TOKENS._EOF)//we are at start of stack - no error token - try starting again
+                            {
+                                errorRecoveryMode = false;
+                                tok = la.GetToken(env);
+                            }
+                            else if (errorStackOffset > 0 && tok.TokenType != TOKENS._EOF
+                                || errorStackOffset >= 0 && tok.TokenType == TOKENS._EOF && phraseStack.Count > 1)//we made some shifts/reductions then error again
+                            {//or we shifted the error terminal and had eof
+                             //assert(phraseStack.top()-> == TOKENS::_ERROR);
+                             //remove the error token
+                                phraseStack.Pop();
+                                stateStack.Pop();
+                                //if we are at synchronizing state remove till
+                                //the previous synchronizing state
+                                //remove synchronizing state then
+                                //remove till preceding synchronizing state
+                                while (phraseStack.Count>0)
+                                {
+                                    phraseStack.Pop();
+                                    stateStack.Pop();
+                                    int state = stateStack.Peek();
+                                    if (Array.BinarySearch(syncList, state) >= 0)
+                                        break;
+                                }
+                                //now insert error token
+                                tok.TokenType = TOKENS._ERROR;
+                                errorStackOffset = -1;
+                            }
+                            else//if eof and we have empty phrase stack or error eof pattern
+                            {
+                                throw new ErrorException("unexpected end of file");
+                            }
+                        }
+                        break;
+                }
+            }
+        }
+        /*private string getTokenName(TOKENS tokenID)
+        {
+			int tokIndex=Array.BinarySearch(tokensIDs,tokenID);
+			return tokensNames[tokIndex];
+        }*/
+
+        //put error routines here
+		<#foreach(var routine in errorRoutines){#>
+
+		public void <#=routine.routineName#> (Environment env)
+        {
+         
+			<#foreach(var p in routine.pops){#>
+			<#=p.Key#> <#=p.Value#> = (<#=p.Key#>) phraseStack.Pop(); 
+			stateStack.Pop();
+			<#}#>
+            
+
+			N_<#=routine.ntName#> <#=routine.ntName#> = new N_<#=routine.ntName#> ();
+
+            int gotoState = gotoTable.Goto(stateStack.Peek(),NonTerminalTypes.NT_<#=routine.ntName#> );
+
+            env.ErrorFlag= true;
+
+
+            <#=routine.assocCode#>
+
+
+            phraseStack.Push(<#=routine.ntName#> );
+
+
+
+            stateStack.Push(gotoState);
+
+           
+        }
+
+		<#}#>
+
+
+
+		<#if(FormRuntimeEvaluator){#>
+		public DiGraph AttributeGraph
+        {
+            get
+            {
+                return attributeGraph;
+            }
+        }
+        //if using runtime evaluation use it
+        private DiGraph attributeGraph = null;
+
+		<#}#>
+		private LexicalAnalyzer la = new LexicalAnalyzer();
+        private Stack<ParseElement> phraseStack = new Stack<ParseElement>();
+        private Stack<int> stateStack = new Stack<int>();
+        private ActionTable actionTable;
+        private GotoTable gotoTable = new GotoTable();
+        private const int ERROR_MAX = 40;
+        private Environment env = null;
+
+		private SortedDictionary<string, TOKENS> inlineTokenMap = new SortedDictionary<string, TOKENS>();
+        
+		//error states
+        //must be sorted
+		private int[] syncList = new int[]{
+		<#int i=0; foreach(var s in syncStateList){#> <#=s#>,<#if (i % 10 == 0){#>
+
+<#}#>
+<#i++;}#>
+        };
+	}
+}
+<#}#>
+<#if(Language==ParserGenerator.OutputLanguage.Cpp){#>
+module;
+
+#include <cassert>
+
+export module Parser:SyntaxAnalyzer;
+
+import :LexicalAnalyzer;
+export import :N_Goal;
+import :GotoTable;
+import :ActionTable;
+import :DiGraphAsList;
+
+import std;
+
+using namespace std;
+
+using namespace ParserUtilities;
+
+<#=env.headCode#>
+
+
+namespace Parser
+{
+   
+    export class ErrorException : public exception
+        {
+        public:
+            ErrorException(string errDesc)
+                :exception(errDesc.c_str())
+            {
+            }
+        };
+
+    template<std::ranges::forward_range InRng,EnvironmentBase Environment>
+    requires std::is_same_v<char32_t, std::ranges::range_value_t<InRng>>
+    class SyntaxAnalyzer final
+    {
+        public:
+        SyntaxAnalyzer()
+        {
+			<#if(FormRuntimeEvaluator){#>
+			//attributeGraph = new DiGraphAsList();
+			<#}#>
+			<#foreach (var e in inlineTokenMap){#>
+                inlineTokenMap[u"<#= e.Key#>"] = TOKENS::<#=e.Value#>;
+            <#}#>
+		}
+		
+        
+        N_Goal<Environment>* AnalyzeSyntax(InRng& code,Environment& env)
+        {
+            la.Init(code);
+            while (stateStack.empty() == false)
+                stateStack.pop();
+            while (phraseStack.empty() == false)
+                phraseStack.pop();
+            stateStack.push(0);
+            auto tokPtr =&la.GetToken(env);
+            auto errorRecoveryMode = false;
+            int errorStackOffset = 0;
+            while (true)
+            {
+                const Action* ac = actionTable.GetAction(stateStack.top(), tokPtr->TokenType);
+                switch (ac->GetActionType())
+                {
+                    case ACTION_TYPE::Shift:
+                    {
+                        phraseStack.push(tokPtr);
+                        ShiftAction& sa = *(ShiftAction*)ac;
+                        stateStack.push(sa.ShiftState);
+                        tokPtr = &la.GetToken(env);
+                        if (errorRecoveryMode)
+                            errorStackOffset++;
+                    }
+                        break;
+                    case ACTION_TYPE::Accept:
+                    {
+                        auto goal = (N_Goal<Environment>*)phraseStack.top();
+                        phraseStack.pop();
+
+                        delete tokPtr;
+
+                        return goal;
+                    }
+                    case ACTION_TYPE::Reduce:
+                    {
+                        ReduceAction* ra = (ReduceAction*)ac;
+                        NonTerminal<Environment>* nt = (NonTerminal<Environment>*)ra->CreateNonTerminal();
+                        int popnum;
+
+                        if (env.GetErrorFlag() == false)
+                            popnum = nt->OnParse(phraseStack, env, *nt  <#if (FormRuntimeEvaluator){#> , attributeGraph <#}#> );
+                        else
+                        {
+                            popnum = nt->GetPopNum();
+                            for (int i = 0; i < popnum; i++)
+                            {
+                                delete phraseStack.top();
+                                phraseStack.pop();
+                            }
+                        }
+
+                        for (int i = 0; i < popnum; i++)
+                            stateStack.pop();
+
+                        int gotoState = gotoTable.Goto(stateStack.top(), nt->GetNonTerminalType());
+                        phraseStack.push(nt);
+                        stateStack.push(gotoState);
+                        if (errorRecoveryMode)
+                            errorStackOffset -= popnum - 1;
+                    }
+                        break;
+                    
+                    case ACTION_TYPE::ErrorReduce:
+                    {
+                        //must be in error recovery state
+                        assert(errorRecoveryMode == true);
+                            //"illegal ErrorReduce", "Error reduction can occur only in error recovery mode");
+                        errorRecoveryMode = false;
+                        ErrorReduceAction<Environment>* erAction = (ErrorReduceAction<Environment>*)ac;
+                        erAction->ErrRoutine(phraseStack,stateStack,env);
+                   }
+                        break;
+                    case ACTION_TYPE::ErrorPatternReduce:
+                        //if (errorRecoveryMode == false)
+                        {
+                            ErrorPatternReduceAction<Environment>* epr =
+                                (ErrorPatternReduceAction<Environment>*)ac;
+                            epr->ErrRoutine(phraseStack,stateStack,env);
+                            break;
+                        }
+                    case ACTION_TYPE::Error:
+                    env.SetErrorFlag(true);
+                    if (errorRecoveryMode == false)
+                    {
+                        while (phraseStack.empty()==false)
+                        {
+                            int state = stateStack.top();
+                            if (std::binary_search(&syncList[0], &syncList[<#=syncStateList.Count#>], state))
+                                break;
+                            
+                            delete phraseStack.top();
+                            phraseStack.pop();
+                            stateStack.pop();
+                        }
+                        errorRecoveryMode = true;
+                        //push error keyword
+                        tokPtr->TokenType = TOKENS::_ERROR;
+                        errorStackOffset = -1;
+                    }
+                    else
+                    {
+                        for (int i = 0; i < errorStackOffset; i++)
+                        {
+                            stateStack.pop();
+                            delete phraseStack.top();
+                            phraseStack.pop();
+                        }
+                        //assert(phraseStack.top->TokenType == TOKENS::_ERROR);
+						//if direct double error simply skip the current input token
+						if (errorStackOffset == 0 && tokPtr->TokenType != TOKENS::_EOF)//Error token is on top of stack// && tokPtr->TokenType!=TOKENS::_EOF)
+						{
+                            delete tokPtr;
+                            tokPtr = &la.GetToken(env);
+                        }
+						else if (errorStackOffset < 0 && tokPtr->TokenType != TOKENS::_EOF)//we are at start of stack - no error token - try starting again
+						{
+							errorRecoveryMode = false;
+                            delete tokPtr;
+							tokPtr = &la.GetToken(env);
+						}
+						else if(errorStackOffset>0 && tokPtr->TokenType != TOKENS::_EOF
+							|| errorStackOffset>=0 && tokPtr->TokenType==TOKENS::_EOF && phraseStack.size()>1)//we made some shifts/reductions then error again
+						{//or we shifted the error terminal and had eof
+							//assert(phraseStack.top()-> == TOKENS::_ERROR);
+							//remove the error token
+							delete phraseStack.top();
+                            phraseStack.pop();
+							stateStack.pop();
+							//if we are at synchronizing state remove till
+							//the previous synchronizing state
+							//remove synchronizing state then
+							//remove till preceding synchronizing state
+							while (phraseStack.empty() == false)
+							{
+								delete phraseStack.top();
+                                phraseStack.pop();
+								stateStack.pop();
+								int state = stateStack.top();
+								if (std::binary_search(&syncList[0], &syncList[91], state))
+									break;
+							}
+							//now insert error token
+							tokPtr->TokenType = TOKENS::_ERROR;
+							errorStackOffset = -1;
+						}
+						else//if eof and we have empty phrase stack or error eof pattern
+						{
+                            delete tokPtr;
+                            //delete any remaining on the phrase stack
+                            while (phraseStack.empty() == false)
+                            {
+                                delete phraseStack.top();
+                                phraseStack.pop();
+                                stateStack.pop();
+                            }
+							throw ErrorException("unexpected end of file");
+						}
+                    }
+                    break;
+                }
+            }
+        }
+        /*private string getTokenName(TOKENS tokenID)
+        {
+			int tokIndex=Array.BinarySearch(tokensIDs,tokenID);
+			return tokensNames[tokIndex];
+        }*/
+
+        //private void popFromPhraseStack()
+        //{
+        //    delete phraseStack.top();
+        //    phraseStack.pop();
+        //}
+
+        public:
+
+		<#if(FormRuntimeEvaluator){#>
+		DiGraphAsList& GetAttributeGraph()
+        {
+            return attributeGraph;
+        }
+        
+        //if using runtime evaluation use it
+        DiGraphAsList attributeGraph;
+
+		<#}#>
+		private:
+        LexicalAnalyzer<InRng> la;
+        stack<ParseElement*> phraseStack;
+        stack<int> stateStack;
+        inline const static ActionTable<Environment> actionTable;
+        static GotoTable gotoTable;
+        const int ERROR_MAX = 40; 
+        //Environment* envPtr;
+
+		map<u16string, TOKENS> inlineTokenMap;
+        
+		//error states
+        //must be sorted
+		const static inline int syncList[<#=syncStateList.Count#>]{
+		<#int i=0; foreach(var s in syncStateList){#> <#=s#>,<#if (i % 10 == 0){#>
+
+<#}#>
+<#i++;}#>
+        };
+	};
+
+
+    //put error routines here
+		<#foreach(var routine in errorRoutines){#>
+
+        template<EnvironmentBase Environment>
+		void <#=routine.routineName#> (stack<ParseElement*>& phraseStack, stack<int>& stateStack, Environment& env)
+        {
+         
+			<#foreach(var p in routine.pops){#>
+			<#=p.Key#>& <#=p.Value#> = *(<#=p.Key#>*) phraseStack.top(); 
+            phraseStack.pop();
+			stateStack.pop();
+			<#}#>
+            
+
+			auto& <#=routine.ntName#> = *new N_<#=routine.ntName#><Environment> ();
+
+            int gotoState = GotoTable::Goto(stateStack.top(),NonTerminalTypes::NT_<#=routine.ntName#> );
+
+            env.SetErrorFlag(true);
+
+
+            <#=routine.assocCode#>
+
+
+            phraseStack.push(&<#=routine.ntName#> );
+
+
+
+            stateStack.push(gotoState);
+
+           <#foreach(var p in routine.pops){
+           #>delete &<#=p.Value#>; 
+		   <#}#>
+        }
+
+		<#}#>
+}
+<#}#>

@@ -1,0 +1,13 @@
+
+using System;
+using System.Collections.Generic;
+using System.Text;
+using ActionList = System.Collections.Generic.SortedList<Parser.TOKENS, Parser.Action>;
+using ErrorRoutine = Parser.ActionTable.ErrorRoutine;
+namespace Parser
+{
+    class ActionTable
+    {
+        public ActionTable(SyntaxAnalyzer Sa)
+        {
+            ActionList newActionList;

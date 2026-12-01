@@ -1,0 +1,79 @@
+                        default:
+                            Debug.Assert(true, "incorrect code index");
+                            break;
+                    }
+                    //in the case the user didn't return 
+                    //reset sate variables
+                    nextstate = 1;
+
+                    //the user can update lexEnd to make corrections
+                    lStart = lexEnd;
+                    lexForward = lexEnd;
+                    curAcceptingState = 0;
+                }
+                else if (dfaList[nextstate].Type == DFAStateTypes.MARK)
+                {
+                    DFAMarkState curState = (DFAMarkState)dfaList[nextstate];
+                    for (int i = 0; i < curState.MarkCodeIndices.Length; i++)
+                    {
+                        marksList[curState.MarkCodeIndices[i]] = lexForward;
+                    }
+                }
+                else if (dfaList[nextstate].Type == DFAStateTypes.MARKACCEPTING)
+                {
+                    curAcceptingState = nextstate;
+                    IDFAAcceptingState aState = (IDFAAcceptingState)dfaList[nextstate];
+                    lexEnd = marksList[aState.CodeIndex];
+                }
+                else if (dfaList[nextstate].Type == DFAStateTypes.ACCEPTINGMARKED)
+                {
+                    curAcceptingState = nextstate;
+                    lexEnd = lexForward;
+                    DFAMarkState curState = (DFAMarkState)dfaList[nextstate];
+                    for (int i = 0; i < curState.MarkCodeIndices.Length; i++)
+                    {
+                        marksList[curState.MarkCodeIndices[i]] = lexForward;
+                    }
+                }
+                else if (dfaList[nextstate].Type == DFAStateTypes.MARKACCEPTINGMARKED)
+                {
+                    DFAMarkAcceptingMarkedState aState = (DFAMarkAcceptingMarkedState)dfaList[nextstate];
+                    curAcceptingState = nextstate;
+                    lexEnd = marksList[aState.CodeIndex];
+                    for (int i = 0; i < aState.MarkCodeIndices.Length; i++)
+                    {
+                        marksList[aState.MarkCodeIndices[i]] = lexForward;
+                    }
+                }
+                else
+                {
+                    Debug.Assert(true, "Execution shouldn't reah here");
+                }
+
+            } while (true);
+        }
+
+
+        //private Terminal tok;
+        private const int BuffSize = 256 * 1024;
+        private char[] lexData;
+        private int lStart;
+
+
+
+        //dictionary of key-->code index value-->lexIndex
+        private Dictionary<int, int> marksList = new Dictionary<int, int>();
+        private int lineNo = 1;
+        private int fileOffset;
+        private TextReader dataStream;
+
+        private Environment env = null;
+
+        public void Dispose()
+        {
+            dataStream.Close();
+        }
+
+
+        //write these structures
+        private readonly byte[] charConvMap = new byte[] { 

@@ -1,0 +1,24 @@
+export module Parser:Terminal;
+
+import :ParseElement;
+
+import std;
+
+using namespace std;
+
+namespace Parser
+{
+    enum TOKENS;
+
+    class Terminal : public ParseElement
+    {
+    public:
+        int FileOffset;
+
+        const wchar_t* LexVal;
+        int LexValLength;
+
+        TOKENS TokenType;
+    };
+}
+

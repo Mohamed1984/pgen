@@ -1,0 +1,996 @@
+﻿<#@ template language="C#" #>
+<#@ assembly name="System.Core" #>
+<#@ import namespace="System.Linq" #>
+<#@ import namespace="System.Text" #>
+<#@ import namespace="System.Collections.Generic" #>
+
+<#if(Language==ParserGenerator.OutputLanguage.Cs){#>
+
+<#= env.headCode #>
+
+
+using System; 
+using System.Collections.Generic;
+using System.Text;
+using System.IO;
+using System.Diagnostics;
+
+namespace Parser
+{
+    class LexicalAnalyzer
+    {
+		public LexicalAnalyzer()
+		{
+			lexData = new char[BuffSize];
+			Init(new StreamReader(new MemoryStream()));
+		}
+
+		public void Init(TextReader code)
+        {
+            dataStream = code;
+
+            int readBytes = dataStream.Read(lexData, 0, lexData.Length - 1);
+            lStart = 0;
+            fileOffset = 0;
+            if (readBytes == lexData.Length - 1)
+                lexData[readBytes] = reloadChar;
+            else
+                lexData[readBytes] = eof;
+            //fill mark states with mark code indices
+            DFAMarkState mState;
+			<#foreach (var state in markCodeIndices){#>
+            mState = (DFAMarkState)dfaList[  <#=state.Key#> ];
+            mState.MarkCodeIndices = new int[] {
+			<#for (int j = 0; j < state.Value.Length - 1; j++)
+            {#><#= state.Value[j]#>  , <#}#>
+			<#= state.Value[state.Value.Length - 1]#>
+            };
+            <#}#>
+        }
+
+
+        public int LineNo
+        {
+            get
+            {
+                return lineNo;
+            }
+        }
+        public Terminal GetToken(Environment env)
+        {
+            //buffer state variables
+            int lexForward = lStart;
+            int lexEnd = lStart;
+            //state variables of dfa table
+            int state = 1;
+            int nextstate = 1;
+            int curAcceptingState = 0;
+
+            do
+            {
+                Terminal tok = new Terminal();
+                state = nextstate;
+                byte groupId = charConvMap[lexData[lexForward++]];
+                nextstate = DFATable[state, groupId];
+                //lexForward now points to the first nontested place
+                if (nextstate == reloadState)
+                {
+                    Debug.Assert(lexForward == lexData.Length, "invalid position for reload character");
+                    //we reached end of buffer 
+                    //try to reload the buffer
+
+                    //reposition data
+                    Array.Copy(lexData, lStart, lexData, 0, lexForward - lStart);
+                    //update buffer state variables
+                    lexEnd = lexEnd - lStart;
+                    //the -1 is to compensate for the additional eof char
+                    lexForward = lexForward - lStart - 1;
+                    lStart = 0;
+                    //fill the remaining of the array except the last element
+                    int readBytes = dataStream.Read(lexData, lexForward, lexData.Length - lexForward - 1);
+                    //put reloadChar after read data
+                    //if buffer is full put reloadChar
+                    //else put eof
+                    if (lexForward + readBytes >= lexData.Length - 1)
+                        lexData[lexForward + readBytes] = reloadChar;
+                    else
+                        lexData[lexForward + readBytes] = eof;
+                    //correct next state
+                    byte groupId1 = charConvMap[lexData[lexForward++]];
+                    nextstate = DFATable[state, groupId1];
+                }
+                else if (dfaList[nextstate].Type == DFAStateTypes.NORMAL)
+                {
+                    //continue looping
+                }
+                else if (dfaList[nextstate].Type == DFAStateTypes.ACCEPTING)
+                {
+                    //update curAccepting state
+                    curAcceptingState = nextstate;
+                    //update lEnd to point at the next place not tested
+                    lexEnd = lexForward;
+                }
+                else if (nextstate == 0 /*|| (nextstate == reloadState && state == curAcceptingState &&lexForward < lexData.Length )*/)
+                {
+                    //search process ended
+                    IDFAAcceptingState aState = (IDFAAcceptingState)dfaList[curAcceptingState];
+
+                    //prepare user variables lexEnd,lexStart
+                    int lexStart = lStart;
+
+                    //update state variables lStart
+                    lStart = lexEnd;
+                    //update lineNo
+                    tok.LineNo = lineNo;
+                    for (int k = lexStart; k < lexEnd; k++)
+                    {
+                        if (lexData[k] == '\n')
+                            lineNo++;
+                    }
+                    tok.FileOffset = fileOffset;
+                    fileOffset += (lexEnd - lexStart);
+                    //perform user operation
+                    switch (aState.CodeIndex)
+                    {
+						case 0:
+                            
+							//in the case of error lexEnd
+                            //is not advanced so let it be advanced one character to
+                            //avoid infinite looping
+                            //lexEnd = lexForward;
+                            lexEnd = lexStart + 1;
+                            //lStart = lexForward;
+                            tok.TokenType = TOKENS._ERROR;
+                            tok.LineNo = LineNo;
+
+
+							<#=env.lexErrorCode#>
+							break;
+
+<#foreach (var s in codeSegments){
+#>
+						case <#= s.t.CodeIndex #>:
+							tok.TokenType=TOKENS.<#=s.t.regName#>;
+<# if (s.lexVal!=null) {#>
+							tok.LexVal=new char[]{
+<#for (int q = 0; q < s.lexVal.Length; q++){#>(char) <#= (int)s.lexVal[q]#> ,<#}#>
+							};
+							<#}#>
+							
+
+                            <#if(s.t.regName=="_EOF")
+                            {#>
+
+                            //decrement lStart so that we return eof again next time
+                            lStart--;
+                            return tok;
+
+                            <#}
+                            else
+                            {#>
+							<#=s.t.code#>
+                            <#}#>
+							break;
+<#}#>
+    
+                        default:
+                            Debug.Assert(true, "incorrect code index");
+                            break;
+                    }
+                    //in the case the user didn't return 
+                    //reset sate variables
+                    nextstate = 1;
+
+                    //the user can update lexEnd to make corrections
+                    lStart = lexEnd;
+                    lexForward = lexEnd;
+                    curAcceptingState = 0;
+                }
+                else if (dfaList[nextstate].Type == DFAStateTypes.MARK)
+                {
+                    DFAMarkState curState = (DFAMarkState)dfaList[nextstate];
+                    for (int i = 0; i < curState.MarkCodeIndices.Length; i++)
+                    {
+                        marksList[curState.MarkCodeIndices[i]] = lexForward;
+                    }
+                }
+                else if (dfaList[nextstate].Type == DFAStateTypes.MARKACCEPTING)
+                {
+                    curAcceptingState = nextstate;
+                    IDFAAcceptingState aState = (IDFAAcceptingState)dfaList[nextstate];
+                    lexEnd = marksList[aState.CodeIndex];
+                }
+                else if (dfaList[nextstate].Type == DFAStateTypes.ACCEPTINGMARKED)
+                {
+                    curAcceptingState = nextstate;
+                    lexEnd = lexForward;
+                    DFAMarkState curState = (DFAMarkState)dfaList[nextstate];
+                    for (int i = 0; i < curState.MarkCodeIndices.Length; i++)
+                    {
+                        marksList[curState.MarkCodeIndices[i]] = lexForward;
+                    }
+                }
+                else if (dfaList[nextstate].Type == DFAStateTypes.MARKACCEPTINGMARKED)
+                {
+                    DFAMarkAcceptingMarkedState aState = (DFAMarkAcceptingMarkedState)dfaList[nextstate];
+                    curAcceptingState = nextstate;
+                    lexEnd = marksList[aState.CodeIndex];
+                    for (int i = 0; i < aState.MarkCodeIndices.Length; i++)
+                    {
+                        marksList[aState.MarkCodeIndices[i]] = lexForward;
+                    }
+                }
+                else
+                {
+                    Debug.Assert(true, "Execution shouldn't reah here");
+                }
+
+            } while (true);
+        }
+
+
+        //private Terminal tok;
+        private const int BuffSize = 256 * 1024;
+        private char[] lexData;
+        private int lStart;
+
+
+
+        //dictionary of key-->code index value-->lexIndex
+        private Dictionary<int, int> marksList = new Dictionary<int, int>();
+        private int lineNo = 1;
+        private int fileOffset;
+        private TextReader dataStream;
+
+
+        public void Dispose()
+        {
+            dataStream.Close();
+        }
+
+
+        //write these structures
+        private readonly byte[] charConvMap = new byte[] { 
+<#for (int i = 0; i < conversionTable.Length - 1; i++){#>  <#=conversionTable[i]#> ,<#if (i % 199 == 0){#>
+
+ <#}}#>
+            <#=conversionTable[conversionTable.Length - 1]#> 
+			};
+            
+
+            private readonly int[,] DFATable = new int[,]{
+
+			<#int dfaHeight=dfaTable.GetLength(0);
+			int dfaWidth=dfaTable.GetLength(1);
+			
+			for (int i = 0; i < dfaHeight; i++){#>
+			{ <#for (int j = 0; j < dfaWidth; j++){#><#=dfaTable[i, j]#><#if (j != dfaWidth - 1){#>	,	<#}#> <#}#>
+                }
+                <#if (i != dfaHeight - 1){#> , <#} 
+
+			}#> 
+
+            };
+            
+			
+
+            DFAState[] dfaList = new DFAState[] {
+            
+			<#for(int i=0;i<dfaStateData.Count;i++){ 
+			var s =  dfaStateData[i];#>
+				new <#=s.type#> ( <#if(s.type!=StateTypes.DFAState && s.type!=StateTypes.DFAMarkState){#> <#=s.codeIndex#> <#}#> ) <#if(i!=dfaStateData.Count-1){#> ,  <#}#> <#if(i%5==0){#>
+
+				<#}#>
+			<#}#>
+			};
+
+
+            private readonly int reloadState = <#= reloadState#>;
+			
+			private readonly char reloadChar = '\x<#=reloadCharStr#>';
+            
+			private readonly char eof = '\x<#=eofCharStr#>';
+            
+            }
+            
+            
+            
+            enum DFAStateTypes
+			{
+				NORMAL, MARK, ACCEPTING, MARKACCEPTING, ACCEPTINGMARKED, MARKACCEPTINGMARKED
+			};
+			#region DFAStates
+
+			interface IDFAAcceptingState
+			{
+				int CodeIndex
+				{
+					get;
+				}
+			}
+			class DFAState
+			{
+				public DFAState()
+				{
+
+				}
+				public virtual DFAStateTypes Type
+				{
+					get
+					{
+						return DFAStateTypes.NORMAL;
+					}
+				}
+			}
+			class DFAMarkState : DFAState
+			{
+				public override DFAStateTypes Type
+				{
+					get
+					{
+						return DFAStateTypes.MARK;
+					}
+				}
+				public int[] MarkCodeIndices;
+			}
+
+
+			class DFAAcceptingState : DFAState, IDFAAcceptingState
+			{
+				public DFAAcceptingState(int codeFunctionIndex)
+				{
+
+					codeIndex = codeFunctionIndex;
+				}
+				public override DFAStateTypes Type
+				{
+					get
+					{
+						return DFAStateTypes.ACCEPTING;
+					}
+				}
+				public int CodeIndex
+				{
+					get
+					{
+						return codeIndex;
+					}
+				}
+				private int codeIndex;
+			}
+			class DFAMarkAcceptingState : DFAAcceptingState
+			{
+				public DFAMarkAcceptingState(int codeFunctionIndex)
+					: base(codeFunctionIndex)
+				{
+
+				}
+				public override DFAStateTypes Type
+				{
+					get
+					{
+						return DFAStateTypes.MARKACCEPTING;
+					}
+				}
+			}
+
+			class DFAAcceptingMarkedState : DFAMarkState, IDFAAcceptingState
+			{
+				public DFAAcceptingMarkedState(int codeFunctionIndex)
+				{
+
+					codeIndex = codeFunctionIndex;
+				}
+				public override DFAStateTypes Type
+				{
+					get
+					{
+						return DFAStateTypes.ACCEPTINGMARKED;
+					}
+				}
+				public int CodeIndex
+				{
+					get
+					{
+						return codeIndex;
+					}
+				}
+				private int codeIndex;
+			}
+			class DFAMarkAcceptingMarkedState : DFAMarkState, IDFAAcceptingState
+			{
+				public DFAMarkAcceptingMarkedState(int codeFunctionIndex)
+				{
+					codeIndex = codeFunctionIndex;
+				}
+				public override DFAStateTypes Type
+				{
+					get
+					{
+						return DFAStateTypes.MARKACCEPTINGMARKED;
+					}
+				}
+
+				public int CodeIndex
+				{
+					get
+					{
+						return codeIndex;
+					}
+				}
+				private int codeIndex;
+
+			}
+			#endregion
+
+		}
+
+        <#
+        }
+        if(Language==ParserGenerator.OutputLanguage.Cpp){
+        #>
+
+module;
+
+#include <cassert>
+
+export module Parser:LexicalAnalyzer;
+
+export import :EnvironmentBase;
+export import :Terminal;
+import text_conversion;
+import std;
+
+using namespace std;
+
+<#= env.headCode #>
+
+
+namespace Parser
+{
+	
+	enum DFAStateTypes
+	{
+		NORMAL, MARK, ACCEPTING, MARKACCEPTING, ACCEPTINGMARKED, MARKACCEPTINGMARKED
+	};
+	/*class IDFAAcceptingState
+	{
+        
+	public:
+        IDFAAcceptingState(int cIndex)
+            :codeIndex(cIndex)
+        {
+
+        }
+        int GetCodeIndex()
+        {
+            return codeIndex;
+        }
+    protected:
+        int codeIndex;
+	};*/
+	class DFAState
+	{
+	public:
+		DFAState()
+		{
+
+		}
+		virtual DFAStateTypes GetType() const
+		{
+			return DFAStateTypes::NORMAL;
+		}
+	};
+	
+	
+	
+	
+	class DFAAcceptingState : public DFAState//, public virtual IDFAAcceptingState
+	{
+	public:
+		DFAAcceptingState(int codeFunctionIndex)
+            //:IDFAAcceptingState(codeFunctionIndex)
+		{
+
+			codeIndex = codeFunctionIndex;
+		}
+		DFAStateTypes GetType() const override
+		{
+			return DFAStateTypes::ACCEPTING;
+		}
+		int GetCodeIndex() const//override
+		{
+			return codeIndex;
+		}
+	protected:
+		int codeIndex;
+	};
+
+
+    class DFAMarkState : public DFAState
+    {
+    public:
+        DFAStateTypes GetType() const override
+        {
+            return DFAStateTypes::MARK;
+        }
+        const int* MarkCodeIndices;
+        int MarkCodeIndicesCount;
+    };
+	
+	class DFAMarkAcceptingState : public DFAAcceptingState
+	{
+	public:
+		DFAMarkAcceptingState(int codeFunctionIndex)
+			: DFAAcceptingState(codeFunctionIndex)
+		{
+
+		}
+		DFAStateTypes GetType() const override
+		{
+			return DFAStateTypes::MARKACCEPTING;
+		}
+	};
+	
+    
+	class DFAAcceptingMarkedState : public DFAAcceptingState//, public DFAMarkState
+	{
+	public:
+		DFAAcceptingMarkedState(int codeFunctionIndex)
+            :DFAAcceptingState(codeFunctionIndex)
+		{
+            //codeIndex = codeFunctionIndex;
+		}
+		DFAStateTypes GetType() const override
+		{
+			return DFAStateTypes::ACCEPTINGMARKED;
+		}
+        const int* MarkCodeIndices;
+        int MarkCodeIndicesCount;
+		/*int GetCodeIndex() override
+		{
+			return codeIndex;
+		}
+	private:
+		int codeIndex;*/
+	};
+	
+	class DFAMarkAcceptingMarkedState : public DFAAcceptingState//public DFAMarkState
+	{
+	public:
+		DFAMarkAcceptingMarkedState(int codeFunctionIndex)
+            :DFAAcceptingState(codeFunctionIndex)
+		{
+            //codeIndex = codeFunctionIndex;
+		}
+		DFAStateTypes GetType() const override
+		{
+
+			return DFAStateTypes::MARKACCEPTINGMARKED;
+		}
+        const int* MarkCodeIndices;
+        int MarkCodeIndicesCount;
+		/*int GetCodeIndex() override
+		{
+			return codeIndex;
+		}
+	private:
+		int codeIndex;*/
+	};
+	
+    template<std::ranges::forward_range InRng>
+    requires std::is_same_v<char32_t, std::ranges::range_value_t<InRng>>
+    class LexicalAnalyzer final
+    {
+		public:
+        LexicalAnalyzer()
+        {
+		}
+
+        using CharStreamIt = std::ranges::iterator_t<InRng>;
+
+		void Init(InRng& code)
+        {
+            dataStream = &code;
+            lStart = dataStream->begin();
+            fileOffset = 0;
+
+            //fill mark states with mark code indices
+
+			<#
+            int stateCounter=0;
+            foreach (var state in markCodeIndices)
+            {
+                var typeName=getStateTypeName(state.Key);
+                #><#=typeName#>* mState<#=stateCounter#> = (<#=typeName#>*)dfaList[  <#=state.Key#> ];
+                mState<#=stateCounter#>->MarkCodeIndicesCount = <#= state.Value.Length  #>;
+                mState<#=stateCounter#>->MarkCodeIndices = _markCodeIndices<#=state.Key#>;
+                <#
+                stateCounter++;
+            }#>
+        }
+
+
+        <#foreach (var state in markCodeIndices){#>
+        const static inline int _markCodeIndices<#=state.Key#>[<#=state.Value.Length#>]
+        {
+		<#for (int j = 0; j < state.Value.Length ; j++)
+        {#><#= state.Value[j]#>  , <#}#>
+        };
+        <#}#>
+
+        int GetLineNo()
+		{
+			return lineNo;
+		}
+
+        template<EnvironmentBase Environment>
+        Terminal& GetToken(Environment& env)
+        {
+            //state variables
+            auto lexForward = lStart;
+            auto lexEnd = lStart;
+            int forwardLength=0;
+            int lexLength=0;
+
+            //state variables of dfa table
+            int state = 1;
+            int nextstate = 1;
+            int curAcceptingState = 0;
+			Terminal& tok=*new Terminal();
+            do
+            {
+                state = nextstate;
+
+                //read 32-bit character
+                char32_t ch;
+                if (lexForward != dataStream->end())
+                {
+                    ch = *lexForward;
+                    ++lexForward;
+                    ++forwardLength;
+                }
+                else//return eof but don't advance !
+                    ch = eof;
+
+                //foward length is incremented even if we reached eof
+                
+
+
+                //each UTF32 character is converted to 1 or 2 UTF-16
+                //characters
+                if((ch&0xffff0000)!=0)//not plane 0 character
+                {
+                    //pass first character to the DFA
+
+                    uint32_t low = ch & 0xffff;
+				    uint32_t high = (ch & 0xffff0000)>>16;
+				    high = high - 1;
+
+				    uint32_t shigh = 0xd800 | (high << 6) | (low >> 10);
+				    uint32_t slow = 0xdc00 | (low & 0x3ff);
+
+                    auto groupId=charConvMap[(int)low];
+                    state = DFATable[state][groupId];
+                    //now use ch2
+                    ch=high;
+                }
+
+                unsigned char groupId = charConvMap[(int)ch];
+				nextstate = DFATable[state][groupId];
+                //lexForward now points to the first nontested place
+                if (dfaList[nextstate]->GetType() == DFAStateTypes::NORMAL)
+                {
+                    //continue looping
+                }
+                else if (dfaList[nextstate]->GetType() == DFAStateTypes::ACCEPTING)
+                {
+                    //update curAccepting state
+                    curAcceptingState = nextstate;
+                    //update lexEnd to point at the next place not tested
+                    lexEnd = lexForward;
+                    lexLength=forwardLength;
+                }
+                else if (nextstate == 0)
+                {
+                    //search process ended
+                    const DFAAcceptingState* aState = static_cast<const DFAAcceptingState*>(dfaList[curAcceptingState]);
+
+                    //prepare user variables lexEnd,lexStart
+                    auto lexStart = lStart;
+
+                    //update state variables lStart
+                    lStart = lexEnd;
+                    //update lineNo
+                    tok.LineNo = lineNo;
+                    tok.FileOffset = fileOffset;
+                    tok.LexValLength=lexLength;
+
+                    //update file offset after token
+                    fileOffset+=lexLength;
+                    //update line number after token
+                    auto lch=lexStart;
+                    for (int i=0; i < lexLength; i++)
+                    {
+                        if (*lch == U'\n')
+                            lineNo++;
+                        ++lch;
+                    }
+
+                    //perform user operation
+
+                    switch (aState->GetCodeIndex())
+                    {
+						case 0:
+                            //in the case of error lexEnd is not advanced 
+                            //but let it be advanced one character to
+                            //avoid infinite looping
+                            
+                            lexEnd = lexStart;
+                            assert(lexEnd!=dataStream->end());
+                            
+                            ++lexEnd;
+                            ++lexLength;
+                            
+
+                            tok.TokenType = TOKENS::_ERROR;
+                            tok.LineNo = lineNo;
+
+							<#=env.lexErrorCode#>
+							break;
+
+<#foreach (var s in codeSegments){#>
+						case <#= s.t.CodeIndex #>:
+							tok.TokenType=TOKENS::<#=s.t.regName#>;
+                            <# if (s.lexVal!=null) {#>
+
+                            tok.LexValLength=<#=s.lexVal.Length#>;
+							tok.LexVal=U"<#for (int q = 0; q < s.lexVal.Length; q++){#><#=$"\\u{(int)s.lexVal[q]:X4}"#><#}#>";
+                            <#}
+                            if(s.t.regName == "_EOF")
+                            {
+                            #>
+                            return tok;
+                            <#}
+                            else{#>
+
+							<#=s.t.code#>
+
+                            <#}#>
+							break;
+<#}#>
+    
+                        default:
+                            assert(true);// , "incorrect code index");
+                            break;
+                    }
+                    //in the case the user didn't return 
+                    //reset sate variables
+                    nextstate = 1;
+
+                    //the user can update lexEnd to make corrections
+                    lStart = lexEnd;
+                    lexForward = lexEnd;
+                    forwardLength=0;
+                    lexLength=0;
+                    curAcceptingState = 0;
+                }
+                else if (dfaList[nextstate]->GetType() == DFAStateTypes::MARK)
+                {
+                    DFAMarkState* curState = (DFAMarkState*)dfaList[nextstate];
+                    for (int i = 0; i < curState->MarkCodeIndicesCount; i++)
+					{
+						marksList[curState->MarkCodeIndices[i]] =std::pair(lexForward,lexLength);
+					}
+                }
+                else if (dfaList[nextstate]->GetType() == DFAStateTypes::MARKACCEPTING)
+				{
+					curAcceptingState = nextstate;
+					const DFAMarkAcceptingState* aState = static_cast<const DFAMarkAcceptingState*>(dfaList[nextstate]);
+					auto endData=marksList[aState->GetCodeIndex()];
+                    lexEnd = endData.first;
+                    lexLength=endData.second;
+                }
+                else if (dfaList[nextstate]->GetType() == DFAStateTypes::ACCEPTINGMARKED)
+				{
+					curAcceptingState = nextstate;
+					lexEnd = lexForward;
+                    lexLength=forwardLength;
+					const DFAAcceptingMarkedState* curState = static_cast<const DFAAcceptingMarkedState*>(dfaList[nextstate]);
+					for (int i = 0; i < curState->MarkCodeIndicesCount; i++)
+					{
+						marksList[curState->MarkCodeIndices[i]] =std::pair(lexForward,lexLength);
+					}
+				}
+                else if (dfaList[nextstate]->GetType() == DFAStateTypes::MARKACCEPTINGMARKED)
+				{
+					const DFAMarkAcceptingMarkedState* aState =
+						static_cast<const DFAMarkAcceptingMarkedState*>(dfaList[nextstate]);
+					curAcceptingState = nextstate;
+					auto endData = marksList[aState->GetCodeIndex()];
+                    lexEnd = endData.first;
+                    lexLength = endData.second;
+					for (int i = 0; i < aState->MarkCodeIndicesCount; i++)
+					{
+						marksList[aState->MarkCodeIndices[i]] = std::pair(lexForward,lexLength);
+					}
+				}
+                else
+                {
+                    assert(true);// , "Execution shouldn't reach here");
+                }
+            } while (true);
+        }
+
+        private:
+        CharStreamIt lStart;
+
+        //dictionary of key-->code index value-->(lexEnd (iterator),lexOffset(integer))
+		map<int,std::pair<CharStreamIt,int>> marksList;
+        int lineNo = 1;
+        int fileOffset;
+        InRng* dataStream;
+
+        public:
+        virtual ~LexicalAnalyzer()
+        {
+        }
+
+
+        //write these structures
+        private:
+        inline const static unsigned char charConvMap[<#=conversionTable.Length#>] { 
+<#for (int i = 0; i < conversionTable.Length - 1; i++){#>  <#=conversionTable[i]#> ,<#if (i % 199 == 0){#>
+
+ <#}}#>
+            <#=conversionTable[conversionTable.Length - 1]#> 
+			};
+            
+
+            inline static const int DFATable[<#=dfaTable.GetLength(0)#>][<#=dfaTable.GetLength(1)#>] {
+
+			<#int dfaHeight=dfaTable.GetLength(0);
+			int dfaWidth=dfaTable.GetLength(1);
+			
+			for (int i = 0; i < dfaHeight; i++){#>
+			{ <#for (int j = 0; j < dfaWidth; j++){#><#=dfaTable[i, j]#><#if (j != dfaWidth - 1){#>	,	<#}#> <#}#>
+                }
+                <#if (i != dfaHeight - 1){#> , <#} 
+
+			}#> 
+
+            };
+			
+			<#if(dfaStateCount>0){#>
+			const inline static DFAState dfaStates[<#=dfaStateCount#>]{
+            <#
+            for(int i=0;i<dfaStateCount;i++)
+            {
+            #>
+            DFAState(),
+            <#}#>
+            };
+            <#}#>
+
+
+            <#if(dfaAcceptingStateCount>0){#>
+			const inline static DFAAcceptingState dfaAcceptingStates[<#=dfaAcceptingStateCount#>]{
+            <#
+            for(int i=0;i<dfaAcceptingStateCount;i++)
+            {
+            #>
+            DFAAcceptingState(<#=dfaAcceptingStateCodes[i]#>),
+            <#}#>
+            };
+            <#}#>
+
+
+
+            <#if(dfaMarkStateCount>0){#>
+			const inline static DFAMarkState dfaMarkStates[<#=dfaMarkStateCount#>]{
+            <#
+            for(int i=0;i<dfaMarkStateCount;i++)
+            {
+            #>
+            DFAMarkState(),
+            <#}#>
+            };
+            <#}#>
+
+            <#if(dfaMarkAcceptingStateCount>0){#>
+			const inline static DFAMarkAcceptingState dfaMarkAcceptingStates[<#=dfaMarkAcceptingStateCount#>]{
+            <#
+            for(int i=0;i<dfaMarkAcceptingStateCount;i++)
+            {
+            #>
+            DFAMarkAcceptingState(<#=dfaMarkAcceptingStateCodes[i]#>),
+            <#}#>
+            };
+            <#}#>
+
+            <#if(dfaAcceptingMarkedStateCount>0){#>
+			const inline static DFAAcceptingMarkedState dfaAcceptingMarkedStates[<#=dfaAcceptingMarkedStateCount#>]{
+            <#
+            for(int i=0;i<dfaAcceptingMarkedStateCount;i++)
+            {
+            #>
+            DFAAcceptingMarkedState(<#=dfaAcceptingMarkedStateCodes[i]#>),
+            <#}#>
+            };
+            <#}#>
+
+            <#if(dfaMarkAcceptingMarkedStateCount>0){#>
+			const inline static DFAMarkAcceptingMarkedState dfaMarkAcceptingMarkedStates[<#=dfaMarkAcceptingMarkedStateCount#>]{
+            <#
+            for(int i=0;i<dfaMarkAcceptingMarkedStateCount;i++)
+            {
+            #>
+            DFAMarkAcceptingMarkedState(<#=dfaMarkAcceptingMarkedStateCodes[i]#>),
+            <#}#>
+            };
+            <#}#>
+
+
+			const static inline DFAState* dfaList[<#=dfaStateData.Count #>]{
+			
+			
+            <#
+            int dfaStateCounter = 0;
+            int dfaAcceptingStateCounter = 0;
+            int dfaMarkStateCounter = 0;
+            int dfaMarkAcceptingStateCounter = 0;
+            int dfaAcceptingMarkedStateCounter = 0;
+            int dfaMarkAcceptingMarkedStateCounter = 0;
+            for(int i=0;i<dfaStateData.Count;i++)
+            { 
+			    var s =  dfaStateData[i];
+                if(s.type==StateTypes.DFAState)
+                {
+                    #>
+                    &dfaStates[<#=dfaStateCounter++#>],
+                    <#
+                }
+                else if(s.type==StateTypes.DFAMarkState)
+                { 
+                    #>
+                    &dfaMarkStates[<#=dfaMarkStateCounter++#>],
+                    <#
+                }
+                else if(s.type==StateTypes.DFAAcceptingMarkedState)
+                { 
+                    #>
+                    &dfaAcceptingMarkedStates[<#=dfaAcceptingMarkedStateCounter++#>],
+                    <#
+                }
+                else if(s.type==StateTypes.DFAAcceptingState)
+                { 
+                    #>
+                    &dfaAcceptingStates[<#=dfaAcceptingStateCounter++#>],
+                    <#
+                }
+                else if(s.type==StateTypes.DFAMarkAcceptingMarkedState)
+                { 
+                    #>
+                    &dfaMarkAcceptingMarkedStates[<#=dfaMarkAcceptingMarkedStateCounter++#>],
+                    <#
+                }
+                else if(s.type==StateTypes.DFAMarkAcceptingState)
+                { 
+                    #>
+                    &dfaMarkAcceptingStates[<#=dfaMarkAcceptingStateCounter++#>],
+                    <#
+                }
+
+			    }#>
+                };
+
+            //const int reloadState = <#= reloadState#>;
+			
+			//const char32_t reloadChar = L'\x<#=reloadCharStr#>';
+            
+			const char32_t eof = L'\x<#=eofCharStr#>';
+            
+            };
+		}
+
+        <#}#>

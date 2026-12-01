@@ -1,0 +1,3 @@
+ //this property will be implemented in each nonterminal class
+        public override NonTerminalTypes NonTerminalType
+        {

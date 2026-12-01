@@ -1,0 +1,6 @@
+					//if run time dependecy
+                    DiGraph g= sa.AttributeGraph;
+                    g.TopologicalOrderSort(new EvaluatorVisitor(env));
+        
+                    if (env.ErrorFlag)
+                        throw new ErrorException("Errors Occured during attribute evaluation");

@@ -1,0 +1,12 @@
+		}
+        protected Environment env = null;
+        protected SyntaxAnalyzer sa;
+    }
+    public class ErrorException : Exception
+    {
+        public ErrorException(string errDesc)
+            :
+            base(errDesc)
+        {
+        }
+    }

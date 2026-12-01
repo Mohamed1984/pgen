@@ -1,0 +1,810 @@
+% This section contains definition of regular expressions %
+
+## RegExpressions
+
+EnLetter="a"|"b"|"c"|"d"|"e"|"f"|"g"|"h"|"i"|"j"|"k"|"l"|"m"|"n"|"o"|"p"|"q"|"r"|"s"|"t"|"w"|"u"|"v"|"x"|"y"|"z"|"A"|"B"|"C"|"D"|"E"|"F"|"G"|"H"|"I"|"J"|"K"|"L"|"M"|"N"|"O"|"P"|"Q"|"R"|"S"|"T"|"W"|"U"|"V"|"X"|"Y"|"Z";
+
+Digit="0"|"1"|"2"|"3"|"4"|"5"|"6"|"7"|"8"|"9";
+
+% that means the \ character %
+
+LeftSlash=\x005c ;
+Space= \x0020 ;
+Tab=\x0009 ;
+CR= \x000D ;
+LF= \x000A ;
+
+Ws=(Space|Tab)+;
+NewLine=(CR? LF);
+
+Id= EnLetter (EnLetter|Digit)*;
+
+Number= Digit+;
+
+HexDigit= Digit | "A" | "B" | "C" | "D" | "E" | "F" | "a" | "b" | "c" | "d" | "e" | "f";
+
+HexLetter=  LeftSlash "x" HexDigit HexDigit HexDigit HexDigit;
+
+String= """" (^"""" | """" """")+  """" ;
+
+Code="$" (^ "$" | LeftSlash "$"  )* "$";
+
+Comment="%" ( ^ "%" | LeftSlash "%" )*  "%";
+
+##!
+
+
+##RegExpression Actions
+
+Id 
+$
+	tok.LexVal=new char[lexEnd-lexStart];
+	Array.Copy(lexData,lexStart,tok.LexVal,0,lexEnd-lexStart);
+	return tok;
+$
+
+Ws
+$  $
+
+Number
+$
+	tok.LexVal=new char[lexEnd-lexStart];
+	Array.Copy(lexData,lexStart,tok.LexVal,0,lexEnd-lexStart);
+	return tok;
+$
+
+NewLine
+$
+$
+
+HexLetter
+$
+{
+	tok.TokenType=TOKENS.String;
+	char[] strChar=new char[lexEnd-lexStart-2];
+	Array.Copy(lexData,lexStart+2,strChar,0,lexEnd-lexStart-2);
+	string str=new string(strChar);
+
+	tok.LexVal=new char[1];
+	tok.LexVal[0]=(char)ushort.Parse( str,System.Globalization.NumberStyles.HexNumber);
+}
+	return tok;
+
+$
+
+String
+$
+{
+	tok.LexVal = new char[lexEnd-lexStart-2];
+    int insertionPos = 0;
+    
+    for(int i=lexStart+1;i<lexEnd-1;i++)
+    {
+        tok.LexVal[insertionPos]=lexData[i];
+        if (!(lexData[i] == '"' && i + 1 < lexEnd - 1 && lexData[i + 1] == '"'))
+            insertionPos++;
+    }
+    if (insertionPos < lexEnd -lexStart - 2)
+    {
+        char[] newData = new char[insertionPos];
+        Array.Copy(tok.LexVal, 0, newData, 0, insertionPos);
+		tok.LexVal=newData;
+    }
+}
+	return tok;
+
+$
+
+Code
+$
+{
+	tok.LexVal = new char[lexEnd-lexStart-2];
+    int insertionPos = 0;
+            
+    for(int i=lexStart+1;i<lexEnd-1;i++)
+    {
+        tok.LexVal[insertionPos]=lexData[i];
+        if (!(lexData[i] == '\\'&& i + 1 < lexEnd-1 && lexData[i + 1] == '\$'))
+            insertionPos++;
+    }
+    if (insertionPos < lexEnd - lexStart-2)
+    {
+        char[] newData = new char[insertionPos];
+        Array.Copy(tok.LexVal, 0, newData, 0, insertionPos);
+		tok.LexVal=newData;
+    }
+}
+	return tok;
+$
+
+Comment
+$
+$
+
+Error
+$						
+	env.ReportError(tok.LineNo,ERROR_TYPE.LEXICAL,"lexical error occured");
+$
+
+##!
+
+## Productions
+
+Goal= RegExpDeclsSection RegExpActionsSection ProductionsSection ErrorSection SettingsSection HeadSection
+    | RegExpDeclsSection RegExpActionsSection ProductionsSection ErrorSection SettingsSection
+    | RegExpDeclsSection RegExpActionsSection ProductionsSection ErrorSection HeadSection
+    | RegExpDeclsSection RegExpActionsSection ProductionsSection ErrorSection
+    | RegExpDeclsSection RegExpActionsSection ProductionsSection SettingsSection HeadSection
+    | RegExpDeclsSection RegExpActionsSection ProductionsSection SettingsSection
+    | RegExpDeclsSection RegExpActionsSection ProductionsSection HeadSection
+    | RegExpDeclsSection RegExpActionsSection ProductionsSection;
+$
+	env.FormCombinedTree();
+$
+
+RegExpDeclsSection = "##" "RegExpressions" RegExpDecls "##!";
+$
+	env.RegExpSectionLineNo=_0.LineNo;
+$
+
+
+RegExpDecls=RegExpDecl;
+$
+	env.regList.Add(RegExpDecl.RegName,RegExpDecl.NodeValue);
+$
+
+RegExpDecls=RegExpDecls RegExpDecl;
+$
+	env.regList.Add(RegExpDecl.RegName,RegExpDecl.NodeValue);
+$
+
+
+RegExpDecl = Id "=" RegularExpression ";" ;
+>RegExpDecl.NodeValue:ParseTreeNode,RegExpDecl.RegName:string;
+$
+	RegExpDecl.NodeValue=RegularExpression.NodeValue;
+	RegExpDecl.RegName=new string(Id.LexVal);
+$
+
+RegExpDecl = Id "=" RegularExpression "/" RegularExpression ";" ;
+$
+	RegExpDecl.NodeValue=new MarkNode(null);
+	RegExpDecl.NodeValue.LeftNode=RegularExpression.NodeValue;
+	RegExpDecl.NodeValue.RightNode=RegularExpression_1.NodeValue;
+	RegExpDecl.RegName=new string(Id.LexVal);
+$
+
+
+RegularExpressionItem = String;
+>RegularExpressionItem.NodeValue:ParseTreeNode;
+$
+	RegularExpressionItem.NodeValue=env.FormParseTreeOfString(String.LexVal);
+$
+
+RegularExpressionItem = Id;
+$
+	RegularExpressionItem.NodeValue=env.IncludeRegExp(Id.LexVal,Id.LineNo);
+$
+
+RegularExpressionItem = "^" String ;
+$
+	RegularExpressionItem.NodeValue=env.FormParseTreeOfExclusion(String.LexVal);
+$
+
+RegularExpressionItem = "^" "(" StringList ")";
+>StringList.Value:char[];
+$
+	RegularExpressionItem.NodeValue=env.FormParseTreeOfExclusion(StringList.Value);
+$
+
+StringList = String;
+$
+	StringList.Value=String.LexVal;
+$
+
+StringList = StringList String;
+$
+	char[] newList=new char[StringList_1.Value.Length+String.LexVal.Length];
+	StringList_1.Value.CopyTo(newList,0);
+	String.LexVal.CopyTo(newList,StringList_1.Value.Length);
+	StringList.Value=newList;
+$
+
+
+RegularExpressionItem= RegularExpressionItem "*" ;
+$
+	RegularExpressionItem.NodeValue=new StarNode();
+	RegularExpressionItem.NodeValue.LeftNode=RegularExpressionItem_1.NodeValue;
+$
+
+
+RegularExpressionItem= RegularExpressionItem "+" ;
+$
+	RegularExpressionItem.NodeValue = new ConNode();
+    StarNode s = new StarNode();
+    s.LeftNode = RegularExpressionItem_1.NodeValue;
+            
+    RegularExpressionItem.NodeValue.LeftNode = RegularExpressionItem_1.NodeValue.Clone();
+    RegularExpressionItem.NodeValue.RightNode = s;
+                
+$
+
+RegularExpressionItem= RegularExpressionItem "?" ;
+$
+	RegularExpressionItem.NodeValue = new OrNode();
+    RegularExpressionItem.NodeValue.LeftNode = RegularExpressionItem_1.NodeValue;
+    RegularExpressionItem.NodeValue.RightNode = new ParseTreeNode();
+$
+
+
+
+RegularExpressionItem = RegularExpressionItem  RegularExpressionItem ;
+
+$
+	RegularExpressionItem.NodeValue = new ConNode();
+    RegularExpressionItem.NodeValue.LeftNode = RegularExpressionItem_1.NodeValue;
+    RegularExpressionItem.NodeValue.RightNode = RegularExpressionItem_2.NodeValue;
+$
+
+RegularExpressionItem= "(" RegularExpression ")" ;
+$
+	RegularExpressionItem.NodeValue=RegularExpression.NodeValue;
+$
+
+
+RegularExpression = RegularExpression "|" RegularExpressionItem ;
+>RegularExpression.NodeValue:ParseTreeNode;
+$
+	RegularExpression.NodeValue = new OrNode();
+    RegularExpression.NodeValue.LeftNode = RegularExpression_1.NodeValue;
+    RegularExpression.NodeValue.RightNode = RegularExpressionItem.NodeValue;
+$
+
+
+RegularExpression = RegularExpressionItem ;
+$
+	RegularExpression.NodeValue = RegularExpressionItem.NodeValue;
+$
+
+
+RegExpActionsSection= "##" "RegExpression Actions" RegActions "##!" ;
+
+
+RegActions = RegAction ;
+
+
+RegActions = RegActions RegAction ;
+
+RegAction = "Error" CodeBlock ;
+$
+	if(CodeBlock.IsEmpty==false)
+	{
+		env.lexErrorCode=CodeBlock.Code;
+	}
+$
+
+RegAction = Id CodeBlock ;
+$
+	if(CodeBlock.IsEmpty==false){
+		env.ProcessTokenAction(Id.LexVal,CodeBlock.Code,Id.LineNo);
+	}
+	else
+	{
+		env.ProcessTokenAction(Id.LexVal,env.tokenActionString,Id.LineNo);
+	}
+$
+
+CodeBlock=Code ;
+>CodeBlock.Code:string,CodeBlock.IsEmpty:bool ;
+$
+	CodeBlock.IsEmpty=false;
+	CodeBlock.Code=new string(Code.LexVal);
+$
+
+
+CodeBlock=@Nothing;
+$
+	CodeBlock.IsEmpty=true;
+	CodeBlock.Code="";
+$
+
+
+ProductionsSection= "##" "Productions" ProductionDecls "##!";
+
+
+ProductionsSection=@Nothing;
+
+
+ProductionDecls = ProductionDecl;
+
+
+ProductionDecls = ProductionDecls ProductionDecl;
+
+
+ProductionDecl = ProductionHead ProductionAttributeDecls CodeBlock DependecyRelations;
+$
+	env.AddProductionDecl(CodeBlock.Code,ProductionHead.LineNo);
+$
+
+ProductionHead=Id "=" ProductionExp ";" ;
+$
+	env.CurProdBaseNT = env.GetProductionBaseNT(Id.LexVal,false,Id.LineNo);
+	env.CurProdList=ProductionExp.ProductionList;
+	ProductionHead.LineNo=Id.LineNo;
+$
+
+ProductionExp = ProductionExp "|" ProductionContent ;
+>ProductionExp.ProductionList:List<Production>,ProductionContent.Prod:Production;
+$
+	ProductionExp_1.ProductionList.Add(ProductionContent.Prod);
+	ProductionExp.ProductionList=ProductionExp_1.ProductionList;
+$
+
+
+ProductionExp = ProductionContent;
+$
+	ProductionExp.ProductionList=new List<Production>();
+	ProductionExp.ProductionList.Add(ProductionContent.Prod);
+$
+
+ProductionContent = ProductionTerms;
+>ProductionTerms.TermList:List<ParseElementBase>;
+$
+	ProductionContent.Prod=new Production(null,false);
+	foreach(ParseElementBase e in ProductionTerms.TermList){
+		ProductionContent.Prod.ProdElements.Add(e);
+	}
+	ProductionContent.Prod.prodType=ProdType.Normal;
+$
+
+ProductionContent = "@Nothing" ;
+$
+	ProductionContent.Prod=new Production(null,false);
+	ProductionContent.Prod.prodType=ProdType.Normal;
+$
+
+ProductionTerms = ProductionTerms ProductionTerm;
+>ProductionTerm.ParseTerm:ParseElementBase;
+$
+	ProductionTerms_1.TermList.Add(ProductionTerm.ParseTerm);
+	ProductionTerms.TermList=ProductionTerms_1.TermList;
+$
+
+ProductionTerms = ProductionTerm;
+$
+	ProductionTerms.TermList=new List<ParseElementBase>();
+	ProductionTerms.TermList.Add(ProductionTerm.ParseTerm);
+$
+
+
+
+
+ProductionTerm = Id;
+$
+	ProductionTerm.ParseTerm=env.GetProductionIdItem(Id.LexVal,false,Id.LineNo);
+$
+
+
+ProductionTerm= String;
+$
+	ProductionTerm.ParseTerm=env.GetInlineToken(String.LexVal,false,String.LineNo);
+$
+
+
+ProductionAttributeDecls= ">" AttributeDecls ";" ;
+
+
+ProductionAttributeDecls= @Nothing ;
+
+
+
+AttributeDecls= AttributeDecl ;
+$
+	env.ProcessAttributeDecl(AttributeDecl.AttrNTName,AttributeDecl.AttrName,AttributeDecl.NTOcIndex,AttributeDecl.TypeName,AttributeDecl.LineNo);
+$
+
+AttributeDecls= AttributeDecls "," AttributeDecl ;
+$
+	env.ProcessAttributeDecl(AttributeDecl.AttrNTName,AttributeDecl.AttrName,AttributeDecl.NTOcIndex,AttributeDecl.TypeName,AttributeDecl.LineNo);
+$
+
+AttributeDecl= NTName "." Id ;
+>AttributeDecl.AttrNTName:string,AttributeDecl.AttrName:string,AttributeDecl.TypeName:string,AttributeDecl.NTOcIndex:int;
+$
+	AttributeDecl.AttrNTName=NTName.Name;
+	AttributeDecl.NTOcIndex=NTName.OcIndex;
+	AttributeDecl.TypeName=null;
+	AttributeDecl.AttrName=new string(Id.LexVal);
+	AttributeDecl.LineNo=Id.LineNo;
+$
+
+AttributeDecl= NTName "." Id ":" AttributeType;
+$
+	AttributeDecl.AttrNTName=NTName.Name;
+	AttributeDecl.NTOcIndex=NTName.OcIndex;
+	AttributeDecl.TypeName=AttributeType.TypeName;
+	AttributeDecl.AttrName=new string(Id.LexVal);
+	AttributeDecl.LineNo=Id.LineNo;
+$
+
+AttributeType= ClassFullName "<" AttributeType ">";
+>AttributeType.TypeName:string;
+$
+	AttributeType.TypeName=ClassFullName.Value+"<" +AttributeType_1.TypeName +">";
+$
+
+AttributeType= ClassFullName;
+$
+	AttributeType.TypeName=ClassFullName.Value;
+$
+
+AttributeType= AttributeType "[" "]";
+$
+	AttributeType.TypeName=AttributeType_1.TypeName+"[]";
+$
+
+AttributeType= AttributeType "*";
+$
+	AttributeType.TypeName=AttributeType_1.TypeName+"*";
+$
+
+AttributeType= AttributeType "&";
+$
+	AttributeType.TypeName=AttributeType_1.TypeName+"&";
+$
+
+TypeId=Id;
+>TypeId.Value:string;
+$
+	TypeId.Value=new string(Id.LexVal);
+$
+
+TypeId=TypeId "_" Id;
+$
+	TypeId.Value=TypeId_1.Value +"_" +new string(Id.LexVal);
+$
+
+ClassFullName= TypeId;
+>ClassFullName.Value:string;
+$
+	ClassFullName.Value=TypeId.Value;
+$
+
+ClassFullName= ClassFullName "." TypeId;
+$
+	ClassFullName.Value=ClassFullName_1.Value + "." +TypeId.Value;
+$
+
+ClassFullName= ClassFullName "::" TypeId;
+$
+	ClassFullName.Value=ClassFullName_1.Value+ "::" +TypeId.Value;
+$
+
+
+
+NTName=Id;
+>NTName.Name:string,NTName.OcIndex:int;
+$
+	NTName.Name=new string(Id.LexVal);
+	NTName.OcIndex=0;
+$ 
+
+NTName=Id "_" Number ;
+$
+	NTName.Name=new string(Id.LexVal);
+	NTName.OcIndex=int.Parse(new string(Number.LexVal));
+$
+
+DependecyRelations=DependecyRelations DependecyRelation ;
+
+
+DependecyRelations = DependecyRelation ;
+
+DependecyRelation =  ">" AttributeInstDeclBase "-->" AttributeInstDecls ";" CodeBlock ;
+>DependecyRelation.Value:AttributeDependecy;
+$
+	DependecyRelation.Value=env.ProcessDependecyRelation(AttributeInstDeclBase.Value, AttributeInstDecls.ValueList,CodeBlock.Code);
+$
+
+
+DependecyRelations = @Nothing ;
+
+
+DependecyRelation =  ">" AttributeInstDeclBase "-->" ";" CodeBlock ;
+$
+	DependecyRelation.Value=env.ProcessDependecyRelation(AttributeInstDeclBase.Value,
+					new List<AttributeInstance>()
+					,CodeBlock.Code);
+$
+
+AttributeInstDecls= AttributeInstDecl ;
+$
+	AttributeInstDecls.ValueList=new List<AttributeInstance>();
+	AttributeInstDecls.ValueList.Add(AttributeInstDecl.Value);
+$
+
+AttributeInstDecls= AttributeInstDecls "," AttributeInstDecl ;
+>AttributeInstDecls.ValueList:List<AttributeInstance>;
+$
+	AttributeInstDecls_1.ValueList.Add(AttributeInstDecl.Value);
+	AttributeInstDecls.ValueList=AttributeInstDecls_1.ValueList;
+$
+
+
+AttributeInstDecl= AttributeDecl;
+>AttributeInstDecl.Value:AttributeInstance;
+$
+	AttributeInstDecl.Value=env.ProcessAttributeInstDecl(AttributeDecl.AttrNTName,AttributeDecl.AttrName,AttributeDecl.NTOcIndex,AttributeDecl.TypeName,false,AttributeDecl.LineNo);
+$
+
+AttributeInstDeclBase= AttributeDecl;
+>AttributeInstDeclBase.Value:AttributeInstance;
+$
+	AttributeInstDeclBase.Value=env.ProcessAttributeInstDecl(AttributeDecl.AttrNTName,AttributeDecl.AttrName,AttributeDecl.NTOcIndex,AttributeDecl.TypeName,true,AttributeDecl.LineNo);
+$
+
+HeadSection= "##" "Head Code" CodeBlock "##!";
+$
+	env.headCode=CodeBlock.Code;
+$
+
+SettingsSection="##" "Settings" SettingsDecls "##!";
+
+
+SettingsDecls = SettingsDecls Setting;
+
+
+SettingsDecls= Setting;
+
+
+Setting = PrecSetting;
+
+
+Setting = LeftAssociationSetting;
+
+
+Setting= RightAssociationSetting;
+
+
+PrecSetting= "#Prec" TerminalList ";" ;
+$
+	env.ProcessPrecSetting(TerminalList.ValueList,_0.LineNo);
+$
+
+LeftAssociationSetting="#Left" TerminalList ";" ;
+$
+	env.ProcessLeftSetting(TerminalList.ValueList,_0.LineNo);
+$
+
+RightAssociationSetting="#Right" TerminalList ";" ;
+$
+	env.ProcessRightSetting(TerminalList.ValueList,_0.LineNo);
+$
+
+
+TerminalList=TerminalList "," String;
+>TerminalList.Valuelist:List<TerminalElement> ;
+$
+	TerminalElement e=env.GetSettingsTerminalByString(String.LexVal,String.LineNo);
+	TerminalList_1.ValueList.Add(e);
+	TerminalList.ValueList=TerminalList_1.ValueList;
+$
+
+TerminalList=TerminalList "," Id ;
+$
+	TerminalElement e=env.GetSettingsTerminalById(Id.LexVal,Id.LineNo);
+	TerminalList_1.ValueList.Add(e);
+	TerminalList.ValueList=TerminalList_1.ValueList;
+$
+
+TerminalList=String ;
+$
+	TerminalList.ValueList=new List<TerminalElement>();
+	TerminalElement e=env.GetSettingsTerminalByString(String.LexVal,String.LineNo);
+	TerminalList.ValueList.Add(e);
+$
+
+
+TerminalList=Id ;
+>TerminalList.ValueList:List<TerminalElement> ;
+$
+	TerminalList.ValueList=new List<TerminalElement>();
+	TerminalElement e=env.GetSettingsTerminalById(Id.LexVal,Id.LineNo);
+	TerminalList.ValueList.Add(e);
+$
+
+ErrorSection="##" "Error Handling" ErrorProductionDecls "##!";
+
+
+ErrorProductionDecls = ErrorProductionDecls ErrorProductionDecl ;
+
+
+ErrorProductionDecls = ErrorProductionDecl;
+
+
+ErrorProductionDecl = ErrorProductionHead CodeBlock;
+$
+	env.AddProductionDecl(CodeBlock.Code,ErrorProductionHead.LineNo);
+$
+
+ErrorProductionHead=Id "=" ErrorProductionExp ";" ;
+$
+	env.CurProdBaseNT = env.GetProductionBaseNT(Id.LexVal,true,Id.LineNo);
+	env.CurProdList=ErrorProductionExp.ProductionList;
+	ErrorProductionHead.LineNo=Id.LineNo;
+$
+
+ErrorProductionExp = ErrorProductionExp "|" ErrorProductionContent;
+>ErrorProductionExp.ProductionList:List<Production>;
+$
+	ErrorProductionExp_1.ProductionList.Add(ErrorProductionContent.Prod);
+	ErrorProductionExp.ProductionList=ErrorProductionExp_1.ProductionList;
+$
+
+ErrorProductionExp = ErrorProductionContent;
+$
+	ErrorProductionExp.ProductionList=new List<Production>();
+	ErrorProductionExp.ProductionList.Add(ErrorProductionContent.Prod);
+$
+
+
+ErrorProductionContent = ErrorProductionTerms;
+>ErrorProductionContent.Prod:Production;
+$
+	ErrorProductionContent.Prod=new Production(null,false);
+	foreach(ParseElementBase e in ErrorProductionTerms.TermList){
+		ErrorProductionContent.Prod.ProdElements.Add(e);
+	}
+	ErrorProductionContent.Prod.prodType=ProdType.ErrorPattern;
+$
+
+ErrorProductionContent = "Error" ErrorProductionTerms;
+$
+	ErrorProductionContent.Prod=new Production(null,false);
+
+	ErrorProductionContent.Prod.ProdElements.Add(env.ErrorTerminal);
+
+	foreach(ParseElementBase e in ErrorProductionTerms.TermList){
+		ErrorProductionContent.Prod.ProdElements.Add(e);
+	}
+	ErrorProductionContent.Prod.prodType=ProdType.ErrorReduce;
+$
+
+ErrorProductionContent = "Error";
+$
+	ErrorProductionContent.Prod=new Production(null,false);
+
+	ErrorProductionContent.Prod.ProdElements.Add(env.ErrorTerminal);
+
+	ErrorProductionContent.Prod.prodType=ProdType.ErrorReduce;
+$
+ErrorProductionContent = "@Nothing";
+$
+	ErrorProductionContent.Prod=new Production(null,false);
+	ErrorProductionContent.Prod.prodType=ProdType.ErrorPattern;
+$
+
+ErrorProductionTerms = ErrorProductionTerms ErrorProductionTerm;
+>ErrorProductionTerms.TermList:List<ParseElementBase>;
+$
+	ErrorProductionTerms_1.TermList.Add(ErrorProductionTerm.ParseTerm);
+	ErrorProductionTerms.TermList=ErrorProductionTerms_1.TermList;
+$
+
+
+ErrorProductionTerms = ErrorProductionTerm;
+$
+	ErrorProductionTerms.TermList=new List<ParseElementBase>();
+	ErrorProductionTerms.TermList.Add(ErrorProductionTerm.ParseTerm);
+$
+
+
+ErrorProductionTerm = Id;
+>ErrorProductionTerm.ParseTerm:ParseElementBase;
+$
+	ErrorProductionTerm.ParseTerm=env.GetProductionIdItem(Id.LexVal,true,Id.LineNo);
+$
+
+
+ErrorProductionTerm= String;
+$
+	ErrorProductionTerm.ParseTerm=env.GetInlineToken(String.LexVal,true,String.LineNo);
+$
+
+##!
+
+## Error Handling
+Goal= Error;
+$
+	env.ReportError(Error.LineNo,ERROR_TYPE.SYNTAX,"unexpected token "+new string(Error.LexVal));
+$
+
+RegExpDeclsSection =Error "##!" ;
+$
+	env.ReportError(Error.LineNo,ERROR_TYPE.SYNTAX,"Wrong regular expression section structure!!");
+$
+
+RegExpDecl=Error ";" ;
+$
+	env.ReportError(Error.LineNo,ERROR_TYPE.SYNTAX,"Wrong regular expression specification");
+$
+
+
+RegExpActionsSection=Error "##!" ;
+$
+	env.ReportError(Error.LineNo,ERROR_TYPE.SYNTAX,"Wrong regular expression actions structure structure!!");
+$
+
+ProductionsSection=Error "##!" ;
+$
+	env.ReportError(Error.LineNo,ERROR_TYPE.SYNTAX,"Wrong productions section structure!!");
+$
+
+ProductionHead=Error ";" ;
+$
+	env.ReportError(Error.LineNo,ERROR_TYPE.SYNTAX,"Wrong production head structure!!");
+$
+
+ProductionAttributeDecls=Error ";" ;
+$
+	env.ReportError(Error.LineNo,ERROR_TYPE.SYNTAX,"Wrong attribute declarations !!");
+$
+
+DependecyRelation=Error ";" ;
+$
+	env.ReportError(Error.LineNo,ERROR_TYPE.SYNTAX,"Wrong dependecy relation!!");
+$
+
+PrecSetting = Error ";" ;
+$
+	env.ReportError(Error.LineNo,ERROR_TYPE.SYNTAX,"Wrong precedency specification !!");
+$
+
+TerminalList=Error ";" ;
+$
+	env.ReportError(Error.LineNo,ERROR_TYPE.SYNTAX,"Wrong terminal list!!");
+$
+
+RegExpDecl = Id "=" RegularExpression "=" RegularExpression ";" ;
+$
+	env.ReportError(Id.LineNo,ERROR_TYPE.SYNTAX,"Missing semicolon at end of regular expression declaration?");
+$
+
+
+ProductionHead=Id  "=" ProductionExp CodeBlock;
+$
+	env.ReportError(Id.LineNo,ERROR_TYPE.SYNTAX,"Missing semicolon at end of production head?");
+$ 
+
+ProductionAttributeDecls = ">" AttributeDecls ;
+$
+	env.ReportError(_0.LineNo,ERROR_TYPE.SYNTAX,"Missing semicolon at end of production attributes declaration?");
+$
+DependecyRelation =  ">" AttributeInstDeclBase "-->" AttributeInstDecls CodeBlock ;
+$
+	env.ReportError(_0.LineNo,ERROR_TYPE.SYNTAX,"Missing ';' at end of prouction attribute dependecy relation?");
+$
+
+
+
+##!
+##Settings
+
+#Prec "|" , "?" , "+" , "*" , "^" ;
+
+#Left "|" ;
+
+#Right "^" ;
+
+##!
+
+##Head Code
+$  
+	using ParserGenerator;
+	using System.Collections;
+	using ParserGenerator.SemanticAnalysisToolSet;
+	using ParserGenerator.LexicalAnalysisToolSet;
+	using ParserGenerator.SyntaxAnalysisToolSet;
+$
+
+##!

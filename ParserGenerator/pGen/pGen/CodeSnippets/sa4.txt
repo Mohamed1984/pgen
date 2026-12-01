@@ -1,0 +1,13 @@
+
+        public DiGraph AttributeGraph
+        {
+            get
+            {
+                return attributeGraph;
+            }
+        }
+               
+        
+              
+        //if using runtime evaluation use it
+        private DiGraph attributeGraph = null;.

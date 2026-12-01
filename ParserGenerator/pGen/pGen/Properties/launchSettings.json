@@ -1,0 +1,9 @@
+{
+  "profiles": {
+    "pGen": {
+      "commandName": "Project",
+      "commandLineArgs": "grammar_cpp.txt \"J:\\Google Drive\\Software projects\\ParserGenerator\\ParserGenerator_v7\\Sample Language\\sampleLanguage\\sampleLanguage_cpp\\Parser\" /cpp /log /details",
+      "workingDirectory": "J:\\Google Drive\\Software projects\\ParserGenerator\\ParserGenerator_v7\\Sample Language"
+    }
+  }
+}

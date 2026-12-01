@@ -1,0 +1,20 @@
+			public class EvaluatorVisitor : ParserUtilities.Visitor<ParserUtilities.Vertex>
+            {
+        
+                public EvaluatorVisitor(Environment environ)
+                {
+                    env = environ;
+                }
+                public void Visit(ParserUtilities.Vertex obj)
+                {
+                    AttributeVertex vertex = (AttributeVertex)obj;
+                    vertex.Key(env);
+                }
+        
+                public bool HasDone()
+                {
+                    return false;
+                }
+                Environment env = null;
+               
+            }

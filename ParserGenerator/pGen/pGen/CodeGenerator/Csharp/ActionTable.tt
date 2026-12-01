@@ -1,0 +1,363 @@
+﻿<#@ template language="C#" #>
+<#@ assembly name="System.Core" #>
+<#@ import namespace="System.Linq" #>
+<#@ import namespace="System.Text" #>
+<#@ import namespace="System.Collections.Generic" #>
+<#@ import namespace="ParserGenerator.SyntaxAnalysisToolSet" #>
+
+<#if(Language==ParserGenerator.OutputLanguage.Cs){#>
+
+using System; 
+using System.Collections.Generic;
+using System.Text;
+using ActionList = System.Collections.Generic.SortedList<Parser.TOKENS, Parser.Action>;
+using ErrorRoutine = Parser.ActionTable.ErrorRoutine; 
+namespace Parser 
+{
+    class ActionTable
+    {
+        public ActionTable(SyntaxAnalyzer Sa)
+        {
+            ActionList newActionList;
+			<#foreach(var entry in actionEntries){#>
+			newActionList = new ActionList();
+			<#foreach(var t in entry.terminals){#>
+			newActionList.Add(TOKENS.<#=t.terminal#> , new <#=""+t.action+"Action"#> ( <#= ((t.action==ACTION_TYPE.ErrorReduce || t.action==ACTION_TYPE.ErrorPatternReduce)? "Sa.":"")+(t.action==ACTION_TYPE.Reduce?"Create":"") +t.actionParameter#>  ));
+			<#}#>
+			actionTable[<#=entry.actionIndex#>] = newActionList;
+			<#}#>
+		}
+        public Action GetAction(int state, TOKENS tokenType)
+        {
+            int actionIndex = actionTable[state].IndexOfKey(tokenType);
+            if (actionIndex != -1)
+            {
+                return actionTable[state].Values[actionIndex];
+            }
+            else
+                return new ErrorAction();
+        }
+
+        public delegate void ErrorRoutine(Environment env);
+
+        public delegate NonTerminal NonTerminalCreator();
+
+        // Array of states
+        //write state number here
+		private ActionList[] actionTable = new ActionList[ <#=actionTableSize #>];
+
+		//NonTerminal Creators
+		<#foreach(var c in productionCreators){#>
+		public NonTerminal  <#=c.Key#>()
+        {          
+			return new <#=c.Value#>();           
+        }
+		<#}#>
+
+
+	}
+    enum ACTION_TYPE
+    {
+        Shift, Reduce, Accept, Error, ErrorReduce, ErrorPatternReduce
+    };
+    abstract class Action
+    {
+        public abstract ACTION_TYPE ActionType
+        {
+            get;
+        }
+    }
+    class ShiftAction : Action
+    {
+        public ShiftAction(int sstate)
+        {
+            ShiftState = sstate;
+        }
+        public override ACTION_TYPE ActionType
+        {
+            get
+            {
+                return ACTION_TYPE.Shift;
+            }
+        }
+
+        public int ShiftState;
+    }
+    class ReduceAction : Action
+    {
+        public ReduceAction(ActionTable.NonTerminalCreator ntc)
+        {
+            CreateNonTerminal = ntc;
+        }
+        public override ACTION_TYPE ActionType
+        {
+            get
+            {
+                return ACTION_TYPE.Reduce;
+            }
+        }
+
+        public ActionTable.NonTerminalCreator CreateNonTerminal;
+    }
+    class AcceptAction : Action
+    {
+        public override ACTION_TYPE ActionType
+        {
+            get { return ACTION_TYPE.Accept; }
+        }
+    }
+
+    class ErrorAction : Action
+    {
+        public override ACTION_TYPE ActionType
+        {
+            get { return ACTION_TYPE.Error; }
+        }
+    }
+
+    class ErrorReduceAction : Action
+    {
+        public ErrorReduceAction(ErrorRoutine errRoutine)
+        {
+            ErrRoutine = errRoutine;
+        }
+        public override ACTION_TYPE ActionType
+        {
+            get { return ACTION_TYPE.ErrorReduce; }
+        }
+
+
+        public ErrorRoutine ErrRoutine;
+    }
+
+    class ErrorPatternReduceAction : Action
+    {
+        public ErrorPatternReduceAction(ErrorRoutine errRoutine)
+        {
+            ErrRoutine = errRoutine;
+        }
+
+        public override ACTION_TYPE ActionType
+        {
+            get
+            {
+                return ACTION_TYPE.ErrorPatternReduce;
+            }
+        }
+        public ErrorRoutine ErrRoutine;
+    }
+}
+<#}#>
+<#if(Language==ParserGenerator.OutputLanguage.Cpp){#>
+export module Parser:ActionTable;
+
+export import :NonTerminal;
+
+import std;
+
+using namespace std;
+
+<#foreach(var c in productionCreators){#>
+import : <#=c.Value#>;
+<#}#>
+
+
+<#=env.headCode#>   
+
+namespace Parser 
+{
+
+    using NonTerminalCreator = ParseElement* (*)();
+
+    template<EnvironmentBase Environment>
+    using ErrorRoutine=void (*)(stack<ParseElement*>& phraseStack, stack<int>& stateStack, Environment& env);
+
+
+    template<typename T>
+    requires std::is_base_of_v<ParseElement,T>
+	ParseElement* CreateProduction()
+	{
+		return new T();
+	}
+
+    
+
+    enum ACTION_TYPE
+    {
+        Shift, Reduce, Accept, Error, ErrorReduce, ErrorPatternReduce
+    };
+
+    class Action
+	{
+	public:
+		virtual ACTION_TYPE GetActionType() const = 0;
+	};
+
+    class ShiftAction final: public Action
+	{
+	public:
+		ShiftAction(int sstate)
+		{
+			ShiftState = sstate;
+		}
+		ACTION_TYPE GetActionType() const override
+		{
+			return ACTION_TYPE::Shift;
+		}
+
+		int ShiftState;
+	};
+
+    class ReduceAction final: public Action
+	{
+	public:
+		ReduceAction(NonTerminalCreator ntc)
+		{
+			CreateNonTerminal = ntc;
+		}
+		ACTION_TYPE GetActionType() const override
+		{
+			return ACTION_TYPE::Reduce;
+		}
+
+		NonTerminalCreator CreateNonTerminal;
+	};
+
+
+    class AcceptAction final: public Action
+	{
+		ACTION_TYPE GetActionType()const  override
+		{
+			return ACTION_TYPE::Accept;
+		}
+	};
+
+    class ErrorAction final: public Action
+	{
+		ACTION_TYPE GetActionType()const override
+		{
+			return ACTION_TYPE::Error;
+		}
+	};
+
+    template<EnvironmentBase Environment>
+    class ErrorReduceAction final: public Action
+	{
+		public:
+        ErrorReduceAction(ErrorRoutine<Environment> errRoutine)
+		{
+			ErrRoutine = errRoutine;
+		}
+		ACTION_TYPE GetActionType()const override
+		{
+			 return ACTION_TYPE::ErrorReduce; 
+		}
+		ErrorRoutine<Environment> ErrRoutine;
+	};
+
+    template<EnvironmentBase Environment>
+    class ErrorPatternReduceAction final: public Action
+	{
+	public:
+		ErrorPatternReduceAction(ErrorRoutine<Environment> errRoutine)
+		{
+			ErrRoutine = errRoutine;
+		}
+
+		ACTION_TYPE GetActionType()const override
+		{
+
+				return ACTION_TYPE::ErrorPatternReduce;
+		}
+		ErrorRoutine<Environment> ErrRoutine;
+	};
+
+    typedef  map<Parser::TOKENS, Action*> ActionList;
+
+    //declare error routines
+
+    <#
+
+    var errRoutines=new HashSet<string>();
+    #>
+
+    <#foreach(var entry in actionEntries)
+		foreach(var t in entry.terminals)
+            if(t.action==ACTION_TYPE.ErrorReduce || t.action==ACTION_TYPE.ErrorPatternReduce)
+                errRoutines.Add(t.actionParameter);
+    #>
+    //error routines declaration
+    <#
+    foreach(var err in errRoutines)
+    {#>
+
+    template<EnvironmentBase Environment>
+    void <#=err#>(stack<ParseElement*>& phraseStack, stack<int>& stateStack, Environment& env);
+    <#}#>
+
+
+
+
+
+    template<EnvironmentBase Environment>
+    class ActionTable final
+    {
+        public:
+        
+        constexpr const Action* GetAction(int state, TOKENS tokenType) const
+        {
+			if (actionTable[state].contains(tokenType) == false)
+				return &action_error;
+			else
+			{
+				auto & m = actionTable[state];
+				
+				return m.at(tokenType);
+			}
+            
+        }
+        private:
+		const inline static ErrorAction action_error{};
+		
+        
+    <#
+        int actionCounter=0;
+        List<string> actionDecls=new List<string>();
+        foreach(var entry in actionEntries)
+        {
+			foreach(var t in entry.terminals){
+                var actionName="action_"+actionCounter;
+
+                var actionTypeName=t.action+"Action";
+
+                if(t.action==ACTION_TYPE.ErrorReduce || t.action==ACTION_TYPE.ErrorPatternReduce)
+                    actionTypeName=actionTypeName+"<Environment>";
+                var actionDecl="const inline static "+actionTypeName+" "+actionName+"{"+(t.action!=ACTION_TYPE.Reduce? t.actionParameter : "CreateProduction<"+t.actionParameter+"<Environment>>")+"};";
+                actionDecls.Add(actionDecl);
+                actionCounter++;
+			}
+        }#>
+        
+
+        <#foreach(var d in actionDecls){#>
+            <#=d#>
+        <#}#>
+
+
+        const inline static ActionList actionTable[ <#=actionTableSize #>]
+        {
+        <#
+        actionCounter=0;
+        foreach(var entry in actionEntries){#>
+            {
+			<#foreach(var t in entry.terminals){
+                var actionName="action_"+actionCounter;
+                actionCounter++;#>
+            std::pair<Parser::TOKENS, Action*>(TOKENS::<#=t.terminal#>,(Action*)&<#=actionName#>),
+			<#}#>
+            },
+            <#}#>
+        };
+	};
+}
+<#}#>

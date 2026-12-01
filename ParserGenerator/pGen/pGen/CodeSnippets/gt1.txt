@@ -1,0 +1,11 @@
+using System.Collections.Generic;
+using System.Text;
+using NTList = System.Collections.Generic.SortedList<Parser.NonTerminalTypes, int>;
+
+namespace Parser
+{
+    class GotoTable
+    {
+        public GotoTable()
+        {
+            NTList state;

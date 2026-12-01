@@ -1,0 +1,12 @@
+		
+		 public override ELEMENT_TYPE Type
+        {
+            get
+            {
+                return ELEMENT_TYPE.NONTERMINAL;
+            }
+        }
+        //declare nonterminal attributes here
+
+        //fill nonterminal structure and do after detection processing
+        //returns number of items to pop from stack

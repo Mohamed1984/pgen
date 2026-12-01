@@ -1,0 +1,115 @@
+% A small configuration-file language:
+      name = "text";   size = 42;   copy = upper(name);   // comment
+  Demonstrates string escapes, comments, lookahead, @Nothing, error productions and Head Code. %
+
+## RegExpressions
+
+letter = "a"|"b"|"c"|"d"|"e"|"f"|"g"|"h"|"i"|"j"|"k"|"l"|"m"|"n"|"o"|"p"|"q"|"r"|"s"|"t"|"u"|"v"|"w"|"x"|"y"|"z";
+digit  = "0"|"1"|"2"|"3"|"4"|"5"|"6"|"7"|"8"|"9";
+
+ident   = letter (letter | digit)*;
+func    = ident / "(" ;
+number  = digit+;
+str     = """" ( ^"""" | """" """" )* """" ;
+comment = "//" (^\x000A)* ;
+ws      = (" " | \x0009 | \x000D | \x000A)+;
+
+##!
+
+## RegExpression Actions
+
+ws
+$$
+
+comment
+$$
+
+ident
+$
+	tok.LexVal = new char[lexEnd - lexStart];
+	Array.Copy(lexData, lexStart, tok.LexVal, 0, lexEnd - lexStart);
+	return tok;
+$
+
+func
+$
+	tok.LexVal = new char[lexEnd - lexStart];
+	Array.Copy(lexData, lexStart, tok.LexVal, 0, lexEnd - lexStart);
+	return tok;
+$
+
+number
+$
+	tok.LexVal = new char[lexEnd - lexStart];
+	Array.Copy(lexData, lexStart, tok.LexVal, 0, lexEnd - lexStart);
+	return tok;
+$
+
+str
+$
+	tok.LexVal = new char[lexEnd - lexStart - 2];
+	Array.Copy(lexData, lexStart + 1, tok.LexVal, 0, lexEnd - lexStart - 2);
+	return tok;
+$
+
+Error
+$
+	env.ErrorFlag = true;
+	env.Log.Add("lexical error at line " + tok.LineNo);
+$
+
+##!
+
+## Productions
+
+Goal = items ;
+$$
+
+items = @Nothing ;
+$$
+
+items = items item ;
+$$
+
+item = ident "=" value ";" ;
+$
+	env.Log.Add("set " + new string(ident.LexVal) + " (line " + ident.LineNo + ")");
+$
+
+value = str | number | ident ;
+$
+	env.Log.Add("  simple value");
+$
+
+value = func "(" value ")" ;
+$
+	env.Log.Add("  call " + new string(func.LexVal));
+$
+
+##!
+
+## Error Handling
+
+item = Error ";" ;
+$
+	env.Log.Add("recovered: skipped a bad item near line " + Error.LineNo);
+$
+
+item = ident "=" ";" ;
+$
+	env.Log.Add("missing value after '='");
+$
+
+##!
+
+##Settings
+
+#Left "=" ;
+
+##!
+
+##Head Code
+$
+	using System.Text;
+$
+##!

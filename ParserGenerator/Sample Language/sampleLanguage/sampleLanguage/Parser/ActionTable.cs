@@ -1,0 +1,2284 @@
+
+
+using System; 
+using System.Collections.Generic;
+using System.Text;
+using ActionList = System.Collections.Generic.SortedList<Parser.TOKENS, Parser.Action>;
+using ErrorRoutine = Parser.ActionTable.ErrorRoutine; 
+namespace Parser 
+{
+    class ActionTable
+    {
+        public ActionTable(SyntaxAnalyzer Sa)
+        {
+            ActionList newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 8  ));
+						newActionList.Add(TOKENS._2 , new ShiftAction ( 9  ));
+						newActionList.Add(TOKENS._4 , new ShiftAction ( 10  ));
+						actionTable[0] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._EOF , new AcceptAction (   ));
+						actionTable[1] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 18  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 19  ));
+						newActionList.Add(TOKENS._5 , new ShiftAction ( 20  ));
+						newActionList.Add(TOKENS._9 , new ShiftAction ( 21  ));
+						newActionList.Add(TOKENS._11 , new ShiftAction ( 22  ));
+						actionTable[2] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 8  ));
+						newActionList.Add(TOKENS._0 , new ShiftAction ( 24  ));
+						newActionList.Add(TOKENS._2 , new ShiftAction ( 9  ));
+						newActionList.Add(TOKENS._4 , new ShiftAction ( 10  ));
+						actionTable[3] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ReduceAction ( CreateP1_decls  ));
+						newActionList.Add(TOKENS._0 , new ReduceAction ( CreateP1_decls  ));
+						newActionList.Add(TOKENS._2 , new ReduceAction ( CreateP1_decls  ));
+						newActionList.Add(TOKENS._4 , new ReduceAction ( CreateP1_decls  ));
+						actionTable[4] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ReduceAction ( CreateP_decl  ));
+						newActionList.Add(TOKENS._0 , new ReduceAction ( CreateP_decl  ));
+						newActionList.Add(TOKENS._2 , new ReduceAction ( CreateP_decl  ));
+						newActionList.Add(TOKENS._4 , new ReduceAction ( CreateP_decl  ));
+						actionTable[5] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ReduceAction ( CreateP1_decl  ));
+						newActionList.Add(TOKENS._0 , new ReduceAction ( CreateP1_decl  ));
+						newActionList.Add(TOKENS._2 , new ReduceAction ( CreateP1_decl  ));
+						newActionList.Add(TOKENS._4 , new ReduceAction ( CreateP1_decl  ));
+						actionTable[6] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS.id , new ShiftAction ( 26  ));
+						actionTable[7] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._1 , new ShiftAction ( 27  ));
+						actionTable[8] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS.id , new ReduceAction ( CreateP_type  ));
+						actionTable[9] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._2 , new ShiftAction ( 9  ));
+						actionTable[10] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._EOF , new ReduceAction ( CreateP_Goal  ));
+						actionTable[11] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 18  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 19  ));
+						newActionList.Add(TOKENS._0 , new ShiftAction ( 30  ));
+						newActionList.Add(TOKENS._5 , new ShiftAction ( 20  ));
+						newActionList.Add(TOKENS._9 , new ShiftAction ( 21  ));
+						newActionList.Add(TOKENS._11 , new ShiftAction ( 22  ));
+						actionTable[12] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ReduceAction ( CreateP1_stmts  ));
+						newActionList.Add(TOKENS.id , new ReduceAction ( CreateP1_stmts  ));
+						newActionList.Add(TOKENS._0 , new ReduceAction ( CreateP1_stmts  ));
+						newActionList.Add(TOKENS._5 , new ReduceAction ( CreateP1_stmts  ));
+						newActionList.Add(TOKENS._9 , new ReduceAction ( CreateP1_stmts  ));
+						newActionList.Add(TOKENS._11 , new ReduceAction ( CreateP1_stmts  ));
+						actionTable[13] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ReduceAction ( CreateP_stmt  ));
+						newActionList.Add(TOKENS.id , new ReduceAction ( CreateP_stmt  ));
+						newActionList.Add(TOKENS._0 , new ReduceAction ( CreateP_stmt  ));
+						newActionList.Add(TOKENS._5 , new ReduceAction ( CreateP_stmt  ));
+						newActionList.Add(TOKENS._9 , new ReduceAction ( CreateP_stmt  ));
+						newActionList.Add(TOKENS._11 , new ReduceAction ( CreateP_stmt  ));
+						actionTable[14] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ReduceAction ( CreateP1_stmt  ));
+						newActionList.Add(TOKENS.id , new ReduceAction ( CreateP1_stmt  ));
+						newActionList.Add(TOKENS._0 , new ReduceAction ( CreateP1_stmt  ));
+						newActionList.Add(TOKENS._5 , new ReduceAction ( CreateP1_stmt  ));
+						newActionList.Add(TOKENS._9 , new ReduceAction ( CreateP1_stmt  ));
+						newActionList.Add(TOKENS._11 , new ReduceAction ( CreateP1_stmt  ));
+						actionTable[15] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ReduceAction ( CreateP2_stmt  ));
+						newActionList.Add(TOKENS.id , new ReduceAction ( CreateP2_stmt  ));
+						newActionList.Add(TOKENS._0 , new ReduceAction ( CreateP2_stmt  ));
+						newActionList.Add(TOKENS._5 , new ReduceAction ( CreateP2_stmt  ));
+						newActionList.Add(TOKENS._9 , new ReduceAction ( CreateP2_stmt  ));
+						newActionList.Add(TOKENS._11 , new ReduceAction ( CreateP2_stmt  ));
+						actionTable[16] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ReduceAction ( CreateP3_stmt  ));
+						newActionList.Add(TOKENS.id , new ReduceAction ( CreateP3_stmt  ));
+						newActionList.Add(TOKENS._0 , new ReduceAction ( CreateP3_stmt  ));
+						newActionList.Add(TOKENS._5 , new ReduceAction ( CreateP3_stmt  ));
+						newActionList.Add(TOKENS._9 , new ReduceAction ( CreateP3_stmt  ));
+						newActionList.Add(TOKENS._11 , new ReduceAction ( CreateP3_stmt  ));
+						actionTable[17] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._1 , new ShiftAction ( 31  ));
+						actionTable[18] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._3 , new ShiftAction ( 32  ));
+						actionTable[19] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 37  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 38  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 39  ));
+						newActionList.Add(TOKENS._14 , new ShiftAction ( 40  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 41  ));
+						actionTable[20] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 37  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 38  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 39  ));
+						newActionList.Add(TOKENS._14 , new ShiftAction ( 45  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 46  ));
+						actionTable[21] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS.id , new ShiftAction ( 48  ));
+						actionTable[22] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ReduceAction ( CreateP_decls  ));
+						newActionList.Add(TOKENS._0 , new ReduceAction ( CreateP_decls  ));
+						newActionList.Add(TOKENS._2 , new ReduceAction ( CreateP_decls  ));
+						newActionList.Add(TOKENS._4 , new ReduceAction ( CreateP_decls  ));
+						actionTable[23] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ReduceAction ( CreateP_declsection  ));
+						newActionList.Add(TOKENS.id , new ReduceAction ( CreateP_declsection  ));
+						newActionList.Add(TOKENS._5 , new ReduceAction ( CreateP_declsection  ));
+						newActionList.Add(TOKENS._9 , new ReduceAction ( CreateP_declsection  ));
+						newActionList.Add(TOKENS._11 , new ReduceAction ( CreateP_declsection  ));
+						actionTable[24] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._1 , new ReduceAction ( CreateP1_initialvalue  ));
+						newActionList.Add(TOKENS._3 , new ShiftAction ( 50  ));
+						actionTable[25] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._1 , new ReduceAction ( CreateP_varName  ));
+						newActionList.Add(TOKENS._3 , new ReduceAction ( CreateP_varName  ));
+						actionTable[26] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ErrorReduceAction ( Sa.OnErrdecl_2  ));
+						newActionList.Add(TOKENS._0 , new ErrorReduceAction ( Sa.OnErrdecl_2  ));
+						newActionList.Add(TOKENS._2 , new ErrorReduceAction ( Sa.OnErrdecl_2  ));
+						newActionList.Add(TOKENS._4 , new ErrorReduceAction ( Sa.OnErrdecl_2  ));
+						actionTable[27] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS.id , new ShiftAction ( 48  ));
+						actionTable[28] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ReduceAction ( CreateP_stmts  ));
+						newActionList.Add(TOKENS.id , new ReduceAction ( CreateP_stmts  ));
+						newActionList.Add(TOKENS._0 , new ReduceAction ( CreateP_stmts  ));
+						newActionList.Add(TOKENS._5 , new ReduceAction ( CreateP_stmts  ));
+						newActionList.Add(TOKENS._9 , new ReduceAction ( CreateP_stmts  ));
+						newActionList.Add(TOKENS._11 , new ReduceAction ( CreateP_stmts  ));
+						actionTable[29] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._EOF , new ReduceAction ( CreateP_stmtsection  ));
+						actionTable[30] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ErrorReduceAction ( Sa.OnErrstmt_4  ));
+						newActionList.Add(TOKENS.id , new ErrorReduceAction ( Sa.OnErrstmt_4  ));
+						newActionList.Add(TOKENS._0 , new ErrorReduceAction ( Sa.OnErrstmt_4  ));
+						newActionList.Add(TOKENS._5 , new ErrorReduceAction ( Sa.OnErrstmt_4  ));
+						newActionList.Add(TOKENS._9 , new ErrorReduceAction ( Sa.OnErrstmt_4  ));
+						newActionList.Add(TOKENS._11 , new ErrorReduceAction ( Sa.OnErrstmt_4  ));
+						actionTable[31] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 54  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 55  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 56  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 57  ));
+						actionTable[32] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._17 , new ShiftAction ( 58  ));
+						newActionList.Add(TOKENS._18 , new ShiftAction ( 59  ));
+						newActionList.Add(TOKENS._19 , new ShiftAction ( 60  ));
+						newActionList.Add(TOKENS._20 , new ShiftAction ( 61  ));
+						newActionList.Add(TOKENS._21 , new ShiftAction ( 62  ));
+						newActionList.Add(TOKENS._22 , new ShiftAction ( 63  ));
+						newActionList.Add(TOKENS._23 , new ShiftAction ( 64  ));
+						newActionList.Add(TOKENS._24 , new ShiftAction ( 65  ));
+						actionTable[33] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._6 , new ShiftAction ( 66  ));
+						newActionList.Add(TOKENS._12 , new ShiftAction ( 67  ));
+						newActionList.Add(TOKENS._13 , new ShiftAction ( 68  ));
+						actionTable[34] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._6 , new ReduceAction ( CreateP4_boolexpr  ));
+						newActionList.Add(TOKENS._12 , new ReduceAction ( CreateP4_boolexpr  ));
+						newActionList.Add(TOKENS._13 , new ReduceAction ( CreateP4_boolexpr  ));
+						actionTable[35] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._17 , new ReduceAction ( CreateP5_expr  ));
+						newActionList.Add(TOKENS._18 , new ReduceAction ( CreateP5_expr  ));
+						newActionList.Add(TOKENS._19 , new ReduceAction ( CreateP5_expr  ));
+						newActionList.Add(TOKENS._20 , new ReduceAction ( CreateP5_expr  ));
+						newActionList.Add(TOKENS._21 , new ReduceAction ( CreateP5_expr  ));
+						newActionList.Add(TOKENS._22 , new ReduceAction ( CreateP5_expr  ));
+						newActionList.Add(TOKENS._23 , new ReduceAction ( CreateP5_expr  ));
+						newActionList.Add(TOKENS._24 , new ReduceAction ( CreateP5_expr  ));
+						actionTable[36] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._17 , new ErrorReduceAction ( Sa.OnErrexpr_6  ));
+						newActionList.Add(TOKENS._18 , new ErrorReduceAction ( Sa.OnErrexpr_6  ));
+						newActionList.Add(TOKENS._19 , new ErrorReduceAction ( Sa.OnErrexpr_6  ));
+						newActionList.Add(TOKENS._20 , new ErrorReduceAction ( Sa.OnErrexpr_6  ));
+						newActionList.Add(TOKENS._21 , new ErrorReduceAction ( Sa.OnErrexpr_6  ));
+						newActionList.Add(TOKENS._22 , new ErrorReduceAction ( Sa.OnErrexpr_6  ));
+						newActionList.Add(TOKENS._23 , new ErrorReduceAction ( Sa.OnErrexpr_6  ));
+						newActionList.Add(TOKENS._24 , new ErrorReduceAction ( Sa.OnErrexpr_6  ));
+						actionTable[37] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._17 , new ReduceAction ( CreateP1_operand  ));
+						newActionList.Add(TOKENS._18 , new ReduceAction ( CreateP1_operand  ));
+						newActionList.Add(TOKENS._19 , new ReduceAction ( CreateP1_operand  ));
+						newActionList.Add(TOKENS._20 , new ReduceAction ( CreateP1_operand  ));
+						newActionList.Add(TOKENS._21 , new ReduceAction ( CreateP1_operand  ));
+						newActionList.Add(TOKENS._22 , new ReduceAction ( CreateP1_operand  ));
+						newActionList.Add(TOKENS._23 , new ReduceAction ( CreateP1_operand  ));
+						newActionList.Add(TOKENS._24 , new ReduceAction ( CreateP1_operand  ));
+						actionTable[38] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._17 , new ReduceAction ( CreateP_operand  ));
+						newActionList.Add(TOKENS._18 , new ReduceAction ( CreateP_operand  ));
+						newActionList.Add(TOKENS._19 , new ReduceAction ( CreateP_operand  ));
+						newActionList.Add(TOKENS._20 , new ReduceAction ( CreateP_operand  ));
+						newActionList.Add(TOKENS._21 , new ReduceAction ( CreateP_operand  ));
+						newActionList.Add(TOKENS._22 , new ReduceAction ( CreateP_operand  ));
+						newActionList.Add(TOKENS._23 , new ReduceAction ( CreateP_operand  ));
+						newActionList.Add(TOKENS._24 , new ReduceAction ( CreateP_operand  ));
+						actionTable[39] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 37  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 38  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 39  ));
+						newActionList.Add(TOKENS._14 , new ShiftAction ( 40  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 41  ));
+						actionTable[40] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 74  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 75  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 76  ));
+						newActionList.Add(TOKENS._14 , new ShiftAction ( 77  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 78  ));
+						actionTable[41] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._17 , new ShiftAction ( 79  ));
+						newActionList.Add(TOKENS._18 , new ShiftAction ( 80  ));
+						newActionList.Add(TOKENS._19 , new ShiftAction ( 81  ));
+						newActionList.Add(TOKENS._20 , new ShiftAction ( 82  ));
+						newActionList.Add(TOKENS._21 , new ShiftAction ( 62  ));
+						newActionList.Add(TOKENS._22 , new ShiftAction ( 63  ));
+						newActionList.Add(TOKENS._23 , new ShiftAction ( 64  ));
+						newActionList.Add(TOKENS._24 , new ShiftAction ( 65  ));
+						actionTable[42] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._10 , new ShiftAction ( 83  ));
+						newActionList.Add(TOKENS._12 , new ShiftAction ( 84  ));
+						newActionList.Add(TOKENS._13 , new ShiftAction ( 85  ));
+						actionTable[43] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._10 , new ReduceAction ( CreateP4_boolexpr  ));
+						newActionList.Add(TOKENS._12 , new ReduceAction ( CreateP4_boolexpr  ));
+						newActionList.Add(TOKENS._13 , new ReduceAction ( CreateP4_boolexpr  ));
+						actionTable[44] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 37  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 38  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 39  ));
+						newActionList.Add(TOKENS._14 , new ShiftAction ( 45  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 46  ));
+						actionTable[45] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 74  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 75  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 76  ));
+						newActionList.Add(TOKENS._14 , new ShiftAction ( 77  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 78  ));
+						actionTable[46] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._1 , new ShiftAction ( 88  ));
+						actionTable[47] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._1 , new ReduceAction ( CreateP_varName  ));
+						actionTable[48] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._1 , new ShiftAction ( 89  ));
+						actionTable[49] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS.num , new ShiftAction ( 90  ));
+						actionTable[50] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._1 , new ShiftAction ( 91  ));
+						actionTable[51] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._1 , new ShiftAction ( 92  ));
+						newActionList.Add(TOKENS._21 , new ShiftAction ( 93  ));
+						newActionList.Add(TOKENS._22 , new ShiftAction ( 94  ));
+						newActionList.Add(TOKENS._23 , new ShiftAction ( 95  ));
+						newActionList.Add(TOKENS._24 , new ShiftAction ( 96  ));
+						actionTable[52] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._1 , new ReduceAction ( CreateP5_expr  ));
+						newActionList.Add(TOKENS._21 , new ReduceAction ( CreateP5_expr  ));
+						newActionList.Add(TOKENS._22 , new ReduceAction ( CreateP5_expr  ));
+						newActionList.Add(TOKENS._23 , new ReduceAction ( CreateP5_expr  ));
+						newActionList.Add(TOKENS._24 , new ReduceAction ( CreateP5_expr  ));
+						actionTable[53] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._1 , new ErrorReduceAction ( Sa.OnErrexpr_6  ));
+						newActionList.Add(TOKENS._21 , new ErrorReduceAction ( Sa.OnErrexpr_6  ));
+						newActionList.Add(TOKENS._22 , new ErrorReduceAction ( Sa.OnErrexpr_6  ));
+						newActionList.Add(TOKENS._23 , new ErrorReduceAction ( Sa.OnErrexpr_6  ));
+						newActionList.Add(TOKENS._24 , new ErrorReduceAction ( Sa.OnErrexpr_6  ));
+						actionTable[54] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._1 , new ReduceAction ( CreateP1_operand  ));
+						newActionList.Add(TOKENS._21 , new ReduceAction ( CreateP1_operand  ));
+						newActionList.Add(TOKENS._22 , new ReduceAction ( CreateP1_operand  ));
+						newActionList.Add(TOKENS._23 , new ReduceAction ( CreateP1_operand  ));
+						newActionList.Add(TOKENS._24 , new ReduceAction ( CreateP1_operand  ));
+						actionTable[55] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._1 , new ReduceAction ( CreateP_operand  ));
+						newActionList.Add(TOKENS._21 , new ReduceAction ( CreateP_operand  ));
+						newActionList.Add(TOKENS._22 , new ReduceAction ( CreateP_operand  ));
+						newActionList.Add(TOKENS._23 , new ReduceAction ( CreateP_operand  ));
+						newActionList.Add(TOKENS._24 , new ReduceAction ( CreateP_operand  ));
+						actionTable[56] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 99  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 100  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 101  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 102  ));
+						actionTable[57] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 105  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 106  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 107  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 108  ));
+						actionTable[58] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 105  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 106  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 107  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 108  ));
+						actionTable[59] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 105  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 106  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 107  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 108  ));
+						actionTable[60] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 105  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 106  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 107  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 108  ));
+						actionTable[61] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 37  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 38  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 39  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 113  ));
+						actionTable[62] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 37  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 38  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 39  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 113  ));
+						actionTable[63] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 37  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 38  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 39  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 113  ));
+						actionTable[64] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 37  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 38  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 39  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 113  ));
+						actionTable[65] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 123  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 124  ));
+						newActionList.Add(TOKENS._5 , new ShiftAction ( 125  ));
+						newActionList.Add(TOKENS._9 , new ShiftAction ( 126  ));
+						newActionList.Add(TOKENS._11 , new ShiftAction ( 127  ));
+						actionTable[66] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 37  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 38  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 39  ));
+						newActionList.Add(TOKENS._14 , new ShiftAction ( 40  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 41  ));
+						actionTable[67] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 37  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 38  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 39  ));
+						newActionList.Add(TOKENS._14 , new ShiftAction ( 40  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 41  ));
+						actionTable[68] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._6 , new ReduceAction ( CreateP2_boolexpr  ));
+						newActionList.Add(TOKENS._12 , new ReduceAction ( CreateP2_boolexpr  ));
+						newActionList.Add(TOKENS._13 , new ReduceAction ( CreateP2_boolexpr  ));
+						actionTable[69] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._16 , new ShiftAction ( 130  ));
+						newActionList.Add(TOKENS._17 , new ShiftAction ( 131  ));
+						newActionList.Add(TOKENS._18 , new ShiftAction ( 132  ));
+						newActionList.Add(TOKENS._19 , new ShiftAction ( 133  ));
+						newActionList.Add(TOKENS._20 , new ShiftAction ( 134  ));
+						newActionList.Add(TOKENS._21 , new ShiftAction ( 135  ));
+						newActionList.Add(TOKENS._22 , new ShiftAction ( 136  ));
+						newActionList.Add(TOKENS._23 , new ShiftAction ( 137  ));
+						newActionList.Add(TOKENS._24 , new ShiftAction ( 138  ));
+						actionTable[70] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._12 , new ShiftAction ( 139  ));
+						newActionList.Add(TOKENS._13 , new ShiftAction ( 140  ));
+						newActionList.Add(TOKENS._16 , new ShiftAction ( 141  ));
+						actionTable[71] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._12 , new ReduceAction ( CreateP4_boolexpr  ));
+						newActionList.Add(TOKENS._13 , new ReduceAction ( CreateP4_boolexpr  ));
+						newActionList.Add(TOKENS._16 , new ReduceAction ( CreateP4_boolexpr  ));
+						actionTable[72] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._16 , new ReduceAction ( CreateP5_expr  ));
+						newActionList.Add(TOKENS._17 , new ReduceAction ( CreateP5_expr  ));
+						newActionList.Add(TOKENS._18 , new ReduceAction ( CreateP5_expr  ));
+						newActionList.Add(TOKENS._19 , new ReduceAction ( CreateP5_expr  ));
+						newActionList.Add(TOKENS._20 , new ReduceAction ( CreateP5_expr  ));
+						newActionList.Add(TOKENS._21 , new ReduceAction ( CreateP5_expr  ));
+						newActionList.Add(TOKENS._22 , new ReduceAction ( CreateP5_expr  ));
+						newActionList.Add(TOKENS._23 , new ReduceAction ( CreateP5_expr  ));
+						newActionList.Add(TOKENS._24 , new ReduceAction ( CreateP5_expr  ));
+						actionTable[73] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._16 , new ErrorReduceAction ( Sa.OnErrexpr_6  ));
+						newActionList.Add(TOKENS._17 , new ErrorReduceAction ( Sa.OnErrexpr_6  ));
+						newActionList.Add(TOKENS._18 , new ErrorReduceAction ( Sa.OnErrexpr_6  ));
+						newActionList.Add(TOKENS._19 , new ErrorReduceAction ( Sa.OnErrexpr_6  ));
+						newActionList.Add(TOKENS._20 , new ErrorReduceAction ( Sa.OnErrexpr_6  ));
+						newActionList.Add(TOKENS._21 , new ErrorReduceAction ( Sa.OnErrexpr_6  ));
+						newActionList.Add(TOKENS._22 , new ErrorReduceAction ( Sa.OnErrexpr_6  ));
+						newActionList.Add(TOKENS._23 , new ErrorReduceAction ( Sa.OnErrexpr_6  ));
+						newActionList.Add(TOKENS._24 , new ErrorReduceAction ( Sa.OnErrexpr_6  ));
+						actionTable[74] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._16 , new ReduceAction ( CreateP1_operand  ));
+						newActionList.Add(TOKENS._17 , new ReduceAction ( CreateP1_operand  ));
+						newActionList.Add(TOKENS._18 , new ReduceAction ( CreateP1_operand  ));
+						newActionList.Add(TOKENS._19 , new ReduceAction ( CreateP1_operand  ));
+						newActionList.Add(TOKENS._20 , new ReduceAction ( CreateP1_operand  ));
+						newActionList.Add(TOKENS._21 , new ReduceAction ( CreateP1_operand  ));
+						newActionList.Add(TOKENS._22 , new ReduceAction ( CreateP1_operand  ));
+						newActionList.Add(TOKENS._23 , new ReduceAction ( CreateP1_operand  ));
+						newActionList.Add(TOKENS._24 , new ReduceAction ( CreateP1_operand  ));
+						actionTable[75] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._16 , new ReduceAction ( CreateP_operand  ));
+						newActionList.Add(TOKENS._17 , new ReduceAction ( CreateP_operand  ));
+						newActionList.Add(TOKENS._18 , new ReduceAction ( CreateP_operand  ));
+						newActionList.Add(TOKENS._19 , new ReduceAction ( CreateP_operand  ));
+						newActionList.Add(TOKENS._20 , new ReduceAction ( CreateP_operand  ));
+						newActionList.Add(TOKENS._21 , new ReduceAction ( CreateP_operand  ));
+						newActionList.Add(TOKENS._22 , new ReduceAction ( CreateP_operand  ));
+						newActionList.Add(TOKENS._23 , new ReduceAction ( CreateP_operand  ));
+						newActionList.Add(TOKENS._24 , new ReduceAction ( CreateP_operand  ));
+						actionTable[76] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 37  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 38  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 39  ));
+						newActionList.Add(TOKENS._14 , new ShiftAction ( 77  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 144  ));
+						actionTable[77] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 74  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 75  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 76  ));
+						newActionList.Add(TOKENS._14 , new ShiftAction ( 77  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 78  ));
+						actionTable[78] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 149  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 150  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 151  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 152  ));
+						actionTable[79] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 149  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 150  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 151  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 152  ));
+						actionTable[80] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 149  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 150  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 151  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 152  ));
+						actionTable[81] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 149  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 150  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 151  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 152  ));
+						actionTable[82] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 162  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 163  ));
+						newActionList.Add(TOKENS._5 , new ShiftAction ( 164  ));
+						newActionList.Add(TOKENS._9 , new ShiftAction ( 165  ));
+						newActionList.Add(TOKENS._11 , new ShiftAction ( 166  ));
+						actionTable[83] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 37  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 38  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 39  ));
+						newActionList.Add(TOKENS._14 , new ShiftAction ( 45  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 46  ));
+						actionTable[84] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 37  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 38  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 39  ));
+						newActionList.Add(TOKENS._14 , new ShiftAction ( 45  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 46  ));
+						actionTable[85] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._10 , new ReduceAction ( CreateP2_boolexpr  ));
+						newActionList.Add(TOKENS._12 , new ReduceAction ( CreateP2_boolexpr  ));
+						newActionList.Add(TOKENS._13 , new ReduceAction ( CreateP2_boolexpr  ));
+						actionTable[86] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._12 , new ShiftAction ( 139  ));
+						newActionList.Add(TOKENS._13 , new ShiftAction ( 140  ));
+						newActionList.Add(TOKENS._16 , new ShiftAction ( 169  ));
+						actionTable[87] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ReduceAction ( CreateP_outputstmt  ));
+						newActionList.Add(TOKENS.id , new ReduceAction ( CreateP_outputstmt  ));
+						newActionList.Add(TOKENS._0 , new ReduceAction ( CreateP_outputstmt  ));
+						newActionList.Add(TOKENS._5 , new ReduceAction ( CreateP_outputstmt  ));
+						newActionList.Add(TOKENS._9 , new ReduceAction ( CreateP_outputstmt  ));
+						newActionList.Add(TOKENS._11 , new ReduceAction ( CreateP_outputstmt  ));
+						actionTable[88] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ReduceAction ( CreateP_vardecl  ));
+						newActionList.Add(TOKENS._0 , new ReduceAction ( CreateP_vardecl  ));
+						newActionList.Add(TOKENS._2 , new ReduceAction ( CreateP_vardecl  ));
+						newActionList.Add(TOKENS._4 , new ReduceAction ( CreateP_vardecl  ));
+						actionTable[89] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._1 , new ReduceAction ( CreateP_initialvalue  ));
+						actionTable[90] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ReduceAction ( CreateP_inputdecl  ));
+						newActionList.Add(TOKENS._0 , new ReduceAction ( CreateP_inputdecl  ));
+						newActionList.Add(TOKENS._2 , new ReduceAction ( CreateP_inputdecl  ));
+						newActionList.Add(TOKENS._4 , new ReduceAction ( CreateP_inputdecl  ));
+						actionTable[91] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ReduceAction ( CreateP_assignstmt  ));
+						newActionList.Add(TOKENS.id , new ReduceAction ( CreateP_assignstmt  ));
+						newActionList.Add(TOKENS._0 , new ReduceAction ( CreateP_assignstmt  ));
+						newActionList.Add(TOKENS._5 , new ReduceAction ( CreateP_assignstmt  ));
+						newActionList.Add(TOKENS._9 , new ReduceAction ( CreateP_assignstmt  ));
+						newActionList.Add(TOKENS._11 , new ReduceAction ( CreateP_assignstmt  ));
+						actionTable[92] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 54  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 55  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 56  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 57  ));
+						actionTable[93] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 54  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 55  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 56  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 57  ));
+						actionTable[94] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 54  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 55  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 56  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 57  ));
+						actionTable[95] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 54  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 55  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 56  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 57  ));
+						actionTable[96] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._16 , new ShiftAction ( 174  ));
+						newActionList.Add(TOKENS._21 , new ShiftAction ( 175  ));
+						newActionList.Add(TOKENS._22 , new ShiftAction ( 176  ));
+						newActionList.Add(TOKENS._23 , new ShiftAction ( 177  ));
+						newActionList.Add(TOKENS._24 , new ShiftAction ( 178  ));
+						actionTable[97] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._16 , new ReduceAction ( CreateP5_expr  ));
+						newActionList.Add(TOKENS._21 , new ReduceAction ( CreateP5_expr  ));
+						newActionList.Add(TOKENS._22 , new ReduceAction ( CreateP5_expr  ));
+						newActionList.Add(TOKENS._23 , new ReduceAction ( CreateP5_expr  ));
+						newActionList.Add(TOKENS._24 , new ReduceAction ( CreateP5_expr  ));
+						actionTable[98] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._16 , new ErrorReduceAction ( Sa.OnErrexpr_6  ));
+						newActionList.Add(TOKENS._21 , new ErrorReduceAction ( Sa.OnErrexpr_6  ));
+						newActionList.Add(TOKENS._22 , new ErrorReduceAction ( Sa.OnErrexpr_6  ));
+						newActionList.Add(TOKENS._23 , new ErrorReduceAction ( Sa.OnErrexpr_6  ));
+						newActionList.Add(TOKENS._24 , new ErrorReduceAction ( Sa.OnErrexpr_6  ));
+						actionTable[99] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._16 , new ReduceAction ( CreateP1_operand  ));
+						newActionList.Add(TOKENS._21 , new ReduceAction ( CreateP1_operand  ));
+						newActionList.Add(TOKENS._22 , new ReduceAction ( CreateP1_operand  ));
+						newActionList.Add(TOKENS._23 , new ReduceAction ( CreateP1_operand  ));
+						newActionList.Add(TOKENS._24 , new ReduceAction ( CreateP1_operand  ));
+						actionTable[100] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._16 , new ReduceAction ( CreateP_operand  ));
+						newActionList.Add(TOKENS._21 , new ReduceAction ( CreateP_operand  ));
+						newActionList.Add(TOKENS._22 , new ReduceAction ( CreateP_operand  ));
+						newActionList.Add(TOKENS._23 , new ReduceAction ( CreateP_operand  ));
+						newActionList.Add(TOKENS._24 , new ReduceAction ( CreateP_operand  ));
+						actionTable[101] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 99  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 100  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 101  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 102  ));
+						actionTable[102] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._6 , new ReduceAction ( CreateP_relexpr  ));
+						newActionList.Add(TOKENS._12 , new ReduceAction ( CreateP_relexpr  ));
+						newActionList.Add(TOKENS._13 , new ReduceAction ( CreateP_relexpr  ));
+						newActionList.Add(TOKENS._21 , new ShiftAction ( 180  ));
+						newActionList.Add(TOKENS._22 , new ShiftAction ( 181  ));
+						newActionList.Add(TOKENS._23 , new ShiftAction ( 182  ));
+						newActionList.Add(TOKENS._24 , new ShiftAction ( 183  ));
+						actionTable[103] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._6 , new ReduceAction ( CreateP5_expr  ));
+						newActionList.Add(TOKENS._12 , new ReduceAction ( CreateP5_expr  ));
+						newActionList.Add(TOKENS._13 , new ReduceAction ( CreateP5_expr  ));
+						newActionList.Add(TOKENS._21 , new ReduceAction ( CreateP5_expr  ));
+						newActionList.Add(TOKENS._22 , new ReduceAction ( CreateP5_expr  ));
+						newActionList.Add(TOKENS._23 , new ReduceAction ( CreateP5_expr  ));
+						newActionList.Add(TOKENS._24 , new ReduceAction ( CreateP5_expr  ));
+						actionTable[104] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._6 , new ErrorReduceAction ( Sa.OnErrexpr_6  ));
+						newActionList.Add(TOKENS._12 , new ErrorReduceAction ( Sa.OnErrexpr_6  ));
+						newActionList.Add(TOKENS._13 , new ErrorReduceAction ( Sa.OnErrexpr_6  ));
+						newActionList.Add(TOKENS._21 , new ErrorReduceAction ( Sa.OnErrexpr_6  ));
+						newActionList.Add(TOKENS._22 , new ErrorReduceAction ( Sa.OnErrexpr_6  ));
+						newActionList.Add(TOKENS._23 , new ErrorReduceAction ( Sa.OnErrexpr_6  ));
+						newActionList.Add(TOKENS._24 , new ErrorReduceAction ( Sa.OnErrexpr_6  ));
+						actionTable[105] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._6 , new ReduceAction ( CreateP1_operand  ));
+						newActionList.Add(TOKENS._12 , new ReduceAction ( CreateP1_operand  ));
+						newActionList.Add(TOKENS._13 , new ReduceAction ( CreateP1_operand  ));
+						newActionList.Add(TOKENS._21 , new ReduceAction ( CreateP1_operand  ));
+						newActionList.Add(TOKENS._22 , new ReduceAction ( CreateP1_operand  ));
+						newActionList.Add(TOKENS._23 , new ReduceAction ( CreateP1_operand  ));
+						newActionList.Add(TOKENS._24 , new ReduceAction ( CreateP1_operand  ));
+						actionTable[106] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._6 , new ReduceAction ( CreateP_operand  ));
+						newActionList.Add(TOKENS._12 , new ReduceAction ( CreateP_operand  ));
+						newActionList.Add(TOKENS._13 , new ReduceAction ( CreateP_operand  ));
+						newActionList.Add(TOKENS._21 , new ReduceAction ( CreateP_operand  ));
+						newActionList.Add(TOKENS._22 , new ReduceAction ( CreateP_operand  ));
+						newActionList.Add(TOKENS._23 , new ReduceAction ( CreateP_operand  ));
+						newActionList.Add(TOKENS._24 , new ReduceAction ( CreateP_operand  ));
+						actionTable[107] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 99  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 100  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 101  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 102  ));
+						actionTable[108] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._6 , new ReduceAction ( CreateP1_relexpr  ));
+						newActionList.Add(TOKENS._12 , new ReduceAction ( CreateP1_relexpr  ));
+						newActionList.Add(TOKENS._13 , new ReduceAction ( CreateP1_relexpr  ));
+						newActionList.Add(TOKENS._21 , new ShiftAction ( 180  ));
+						newActionList.Add(TOKENS._22 , new ShiftAction ( 181  ));
+						newActionList.Add(TOKENS._23 , new ShiftAction ( 182  ));
+						newActionList.Add(TOKENS._24 , new ShiftAction ( 183  ));
+						actionTable[109] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._6 , new ReduceAction ( CreateP2_relexpr  ));
+						newActionList.Add(TOKENS._12 , new ReduceAction ( CreateP2_relexpr  ));
+						newActionList.Add(TOKENS._13 , new ReduceAction ( CreateP2_relexpr  ));
+						newActionList.Add(TOKENS._21 , new ShiftAction ( 180  ));
+						newActionList.Add(TOKENS._22 , new ShiftAction ( 181  ));
+						newActionList.Add(TOKENS._23 , new ShiftAction ( 182  ));
+						newActionList.Add(TOKENS._24 , new ShiftAction ( 183  ));
+						actionTable[110] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._6 , new ReduceAction ( CreateP3_relexpr  ));
+						newActionList.Add(TOKENS._12 , new ReduceAction ( CreateP3_relexpr  ));
+						newActionList.Add(TOKENS._13 , new ReduceAction ( CreateP3_relexpr  ));
+						newActionList.Add(TOKENS._21 , new ShiftAction ( 180  ));
+						newActionList.Add(TOKENS._22 , new ShiftAction ( 181  ));
+						newActionList.Add(TOKENS._23 , new ShiftAction ( 182  ));
+						newActionList.Add(TOKENS._24 , new ShiftAction ( 183  ));
+						actionTable[111] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._17 , new ReduceAction ( CreateP_expr  ));
+						newActionList.Add(TOKENS._18 , new ReduceAction ( CreateP_expr  ));
+						newActionList.Add(TOKENS._19 , new ReduceAction ( CreateP_expr  ));
+						newActionList.Add(TOKENS._20 , new ReduceAction ( CreateP_expr  ));
+						newActionList.Add(TOKENS._21 , new ShiftAction ( 62  ));
+						newActionList.Add(TOKENS._22 , new ShiftAction ( 63  ));
+						newActionList.Add(TOKENS._23 , new ShiftAction ( 64  ));
+						newActionList.Add(TOKENS._24 , new ShiftAction ( 65  ));
+						actionTable[112] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 99  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 100  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 101  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 102  ));
+						actionTable[113] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._17 , new ReduceAction ( CreateP1_expr  ));
+						newActionList.Add(TOKENS._18 , new ReduceAction ( CreateP1_expr  ));
+						newActionList.Add(TOKENS._19 , new ReduceAction ( CreateP1_expr  ));
+						newActionList.Add(TOKENS._20 , new ReduceAction ( CreateP1_expr  ));
+						newActionList.Add(TOKENS._21 , new ShiftAction ( 62  ));
+						newActionList.Add(TOKENS._22 , new ShiftAction ( 63  ));
+						newActionList.Add(TOKENS._23 , new ShiftAction ( 64  ));
+						newActionList.Add(TOKENS._24 , new ShiftAction ( 65  ));
+						actionTable[114] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._17 , new ReduceAction ( CreateP2_expr  ));
+						newActionList.Add(TOKENS._18 , new ReduceAction ( CreateP2_expr  ));
+						newActionList.Add(TOKENS._19 , new ReduceAction ( CreateP2_expr  ));
+						newActionList.Add(TOKENS._20 , new ReduceAction ( CreateP2_expr  ));
+						newActionList.Add(TOKENS._21 , new ShiftAction ( 62  ));
+						newActionList.Add(TOKENS._22 , new ShiftAction ( 63  ));
+						newActionList.Add(TOKENS._23 , new ShiftAction ( 64  ));
+						newActionList.Add(TOKENS._24 , new ShiftAction ( 65  ));
+						actionTable[115] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._17 , new ReduceAction ( CreateP4_expr  ));
+						newActionList.Add(TOKENS._18 , new ReduceAction ( CreateP4_expr  ));
+						newActionList.Add(TOKENS._19 , new ReduceAction ( CreateP4_expr  ));
+						newActionList.Add(TOKENS._20 , new ReduceAction ( CreateP4_expr  ));
+						newActionList.Add(TOKENS._21 , new ShiftAction ( 62  ));
+						newActionList.Add(TOKENS._22 , new ShiftAction ( 63  ));
+						newActionList.Add(TOKENS._23 , new ShiftAction ( 64  ));
+						newActionList.Add(TOKENS._24 , new ShiftAction ( 65  ));
+						actionTable[116] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 123  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 124  ));
+						newActionList.Add(TOKENS._5 , new ShiftAction ( 125  ));
+						newActionList.Add(TOKENS._7 , new ShiftAction ( 187  ));
+						newActionList.Add(TOKENS._8 , new ShiftAction ( 188  ));
+						newActionList.Add(TOKENS._9 , new ShiftAction ( 126  ));
+						newActionList.Add(TOKENS._11 , new ShiftAction ( 127  ));
+						actionTable[117] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ReduceAction ( CreateP1_stmts  ));
+						newActionList.Add(TOKENS.id , new ReduceAction ( CreateP1_stmts  ));
+						newActionList.Add(TOKENS._5 , new ReduceAction ( CreateP1_stmts  ));
+						newActionList.Add(TOKENS._7 , new ReduceAction ( CreateP1_stmts  ));
+						newActionList.Add(TOKENS._8 , new ReduceAction ( CreateP1_stmts  ));
+						newActionList.Add(TOKENS._9 , new ReduceAction ( CreateP1_stmts  ));
+						newActionList.Add(TOKENS._11 , new ReduceAction ( CreateP1_stmts  ));
+						actionTable[118] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ReduceAction ( CreateP_stmt  ));
+						newActionList.Add(TOKENS.id , new ReduceAction ( CreateP_stmt  ));
+						newActionList.Add(TOKENS._5 , new ReduceAction ( CreateP_stmt  ));
+						newActionList.Add(TOKENS._7 , new ReduceAction ( CreateP_stmt  ));
+						newActionList.Add(TOKENS._8 , new ReduceAction ( CreateP_stmt  ));
+						newActionList.Add(TOKENS._9 , new ReduceAction ( CreateP_stmt  ));
+						newActionList.Add(TOKENS._11 , new ReduceAction ( CreateP_stmt  ));
+						actionTable[119] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ReduceAction ( CreateP1_stmt  ));
+						newActionList.Add(TOKENS.id , new ReduceAction ( CreateP1_stmt  ));
+						newActionList.Add(TOKENS._5 , new ReduceAction ( CreateP1_stmt  ));
+						newActionList.Add(TOKENS._7 , new ReduceAction ( CreateP1_stmt  ));
+						newActionList.Add(TOKENS._8 , new ReduceAction ( CreateP1_stmt  ));
+						newActionList.Add(TOKENS._9 , new ReduceAction ( CreateP1_stmt  ));
+						newActionList.Add(TOKENS._11 , new ReduceAction ( CreateP1_stmt  ));
+						actionTable[120] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ReduceAction ( CreateP2_stmt  ));
+						newActionList.Add(TOKENS.id , new ReduceAction ( CreateP2_stmt  ));
+						newActionList.Add(TOKENS._5 , new ReduceAction ( CreateP2_stmt  ));
+						newActionList.Add(TOKENS._7 , new ReduceAction ( CreateP2_stmt  ));
+						newActionList.Add(TOKENS._8 , new ReduceAction ( CreateP2_stmt  ));
+						newActionList.Add(TOKENS._9 , new ReduceAction ( CreateP2_stmt  ));
+						newActionList.Add(TOKENS._11 , new ReduceAction ( CreateP2_stmt  ));
+						actionTable[121] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ReduceAction ( CreateP3_stmt  ));
+						newActionList.Add(TOKENS.id , new ReduceAction ( CreateP3_stmt  ));
+						newActionList.Add(TOKENS._5 , new ReduceAction ( CreateP3_stmt  ));
+						newActionList.Add(TOKENS._7 , new ReduceAction ( CreateP3_stmt  ));
+						newActionList.Add(TOKENS._8 , new ReduceAction ( CreateP3_stmt  ));
+						newActionList.Add(TOKENS._9 , new ReduceAction ( CreateP3_stmt  ));
+						newActionList.Add(TOKENS._11 , new ReduceAction ( CreateP3_stmt  ));
+						actionTable[122] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._1 , new ShiftAction ( 189  ));
+						actionTable[123] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._3 , new ShiftAction ( 190  ));
+						actionTable[124] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 37  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 38  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 39  ));
+						newActionList.Add(TOKENS._14 , new ShiftAction ( 40  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 41  ));
+						actionTable[125] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 37  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 38  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 39  ));
+						newActionList.Add(TOKENS._14 , new ShiftAction ( 45  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 46  ));
+						actionTable[126] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS.id , new ShiftAction ( 48  ));
+						actionTable[127] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._6 , new ReduceAction ( CreateP_boolexpr  ));
+						newActionList.Add(TOKENS._12 , new ReduceAction ( CreateP_boolexpr  ));
+						newActionList.Add(TOKENS._13 , new ReduceAction ( CreateP_boolexpr  ));
+						actionTable[128] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._6 , new ReduceAction ( CreateP1_boolexpr  ));
+						newActionList.Add(TOKENS._12 , new ReduceAction ( CreateP1_boolexpr  ));
+						newActionList.Add(TOKENS._13 , new ReduceAction ( CreateP1_boolexpr  ));
+						actionTable[129] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._17 , new ReduceAction ( CreateP3_expr  ));
+						newActionList.Add(TOKENS._18 , new ReduceAction ( CreateP3_expr  ));
+						newActionList.Add(TOKENS._19 , new ReduceAction ( CreateP3_expr  ));
+						newActionList.Add(TOKENS._20 , new ReduceAction ( CreateP3_expr  ));
+						newActionList.Add(TOKENS._21 , new ReduceAction ( CreateP3_expr  ));
+						newActionList.Add(TOKENS._22 , new ReduceAction ( CreateP3_expr  ));
+						newActionList.Add(TOKENS._23 , new ReduceAction ( CreateP3_expr  ));
+						newActionList.Add(TOKENS._24 , new ReduceAction ( CreateP3_expr  ));
+						actionTable[130] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 196  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 197  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 198  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 199  ));
+						actionTable[131] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 196  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 197  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 198  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 199  ));
+						actionTable[132] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 196  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 197  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 198  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 199  ));
+						actionTable[133] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 196  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 197  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 198  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 199  ));
+						actionTable[134] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 74  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 75  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 76  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 204  ));
+						actionTable[135] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 74  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 75  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 76  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 204  ));
+						actionTable[136] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 74  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 75  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 76  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 204  ));
+						actionTable[137] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 74  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 75  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 76  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 204  ));
+						actionTable[138] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 37  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 38  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 39  ));
+						newActionList.Add(TOKENS._14 , new ShiftAction ( 77  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 144  ));
+						actionTable[139] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 37  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 38  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 39  ));
+						newActionList.Add(TOKENS._14 , new ShiftAction ( 77  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 144  ));
+						actionTable[140] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._6 , new ReduceAction ( CreateP3_boolexpr  ));
+						newActionList.Add(TOKENS._12 , new ReduceAction ( CreateP3_boolexpr  ));
+						newActionList.Add(TOKENS._13 , new ReduceAction ( CreateP3_boolexpr  ));
+						actionTable[141] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._17 , new ShiftAction ( 131  ));
+						newActionList.Add(TOKENS._18 , new ShiftAction ( 132  ));
+						newActionList.Add(TOKENS._19 , new ShiftAction ( 133  ));
+						newActionList.Add(TOKENS._20 , new ShiftAction ( 134  ));
+						newActionList.Add(TOKENS._21 , new ShiftAction ( 62  ));
+						newActionList.Add(TOKENS._22 , new ShiftAction ( 63  ));
+						newActionList.Add(TOKENS._23 , new ShiftAction ( 64  ));
+						newActionList.Add(TOKENS._24 , new ShiftAction ( 65  ));
+						actionTable[142] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._12 , new ReduceAction ( CreateP2_boolexpr  ));
+						newActionList.Add(TOKENS._13 , new ReduceAction ( CreateP2_boolexpr  ));
+						newActionList.Add(TOKENS._16 , new ReduceAction ( CreateP2_boolexpr  ));
+						actionTable[143] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 74  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 75  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 76  ));
+						newActionList.Add(TOKENS._14 , new ShiftAction ( 77  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 78  ));
+						actionTable[144] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._16 , new ShiftAction ( 210  ));
+						newActionList.Add(TOKENS._17 , new ShiftAction ( 131  ));
+						newActionList.Add(TOKENS._18 , new ShiftAction ( 132  ));
+						newActionList.Add(TOKENS._19 , new ShiftAction ( 133  ));
+						newActionList.Add(TOKENS._20 , new ShiftAction ( 134  ));
+						newActionList.Add(TOKENS._21 , new ShiftAction ( 135  ));
+						newActionList.Add(TOKENS._22 , new ShiftAction ( 136  ));
+						newActionList.Add(TOKENS._23 , new ShiftAction ( 137  ));
+						newActionList.Add(TOKENS._24 , new ShiftAction ( 138  ));
+						actionTable[145] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._12 , new ShiftAction ( 139  ));
+						newActionList.Add(TOKENS._13 , new ShiftAction ( 140  ));
+						newActionList.Add(TOKENS._16 , new ShiftAction ( 211  ));
+						actionTable[146] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._10 , new ReduceAction ( CreateP_relexpr  ));
+						newActionList.Add(TOKENS._12 , new ReduceAction ( CreateP_relexpr  ));
+						newActionList.Add(TOKENS._13 , new ReduceAction ( CreateP_relexpr  ));
+						newActionList.Add(TOKENS._21 , new ShiftAction ( 212  ));
+						newActionList.Add(TOKENS._22 , new ShiftAction ( 213  ));
+						newActionList.Add(TOKENS._23 , new ShiftAction ( 214  ));
+						newActionList.Add(TOKENS._24 , new ShiftAction ( 215  ));
+						actionTable[147] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._10 , new ReduceAction ( CreateP5_expr  ));
+						newActionList.Add(TOKENS._12 , new ReduceAction ( CreateP5_expr  ));
+						newActionList.Add(TOKENS._13 , new ReduceAction ( CreateP5_expr  ));
+						newActionList.Add(TOKENS._21 , new ReduceAction ( CreateP5_expr  ));
+						newActionList.Add(TOKENS._22 , new ReduceAction ( CreateP5_expr  ));
+						newActionList.Add(TOKENS._23 , new ReduceAction ( CreateP5_expr  ));
+						newActionList.Add(TOKENS._24 , new ReduceAction ( CreateP5_expr  ));
+						actionTable[148] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._10 , new ErrorReduceAction ( Sa.OnErrexpr_6  ));
+						newActionList.Add(TOKENS._12 , new ErrorReduceAction ( Sa.OnErrexpr_6  ));
+						newActionList.Add(TOKENS._13 , new ErrorReduceAction ( Sa.OnErrexpr_6  ));
+						newActionList.Add(TOKENS._21 , new ErrorReduceAction ( Sa.OnErrexpr_6  ));
+						newActionList.Add(TOKENS._22 , new ErrorReduceAction ( Sa.OnErrexpr_6  ));
+						newActionList.Add(TOKENS._23 , new ErrorReduceAction ( Sa.OnErrexpr_6  ));
+						newActionList.Add(TOKENS._24 , new ErrorReduceAction ( Sa.OnErrexpr_6  ));
+						actionTable[149] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._10 , new ReduceAction ( CreateP1_operand  ));
+						newActionList.Add(TOKENS._12 , new ReduceAction ( CreateP1_operand  ));
+						newActionList.Add(TOKENS._13 , new ReduceAction ( CreateP1_operand  ));
+						newActionList.Add(TOKENS._21 , new ReduceAction ( CreateP1_operand  ));
+						newActionList.Add(TOKENS._22 , new ReduceAction ( CreateP1_operand  ));
+						newActionList.Add(TOKENS._23 , new ReduceAction ( CreateP1_operand  ));
+						newActionList.Add(TOKENS._24 , new ReduceAction ( CreateP1_operand  ));
+						actionTable[150] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._10 , new ReduceAction ( CreateP_operand  ));
+						newActionList.Add(TOKENS._12 , new ReduceAction ( CreateP_operand  ));
+						newActionList.Add(TOKENS._13 , new ReduceAction ( CreateP_operand  ));
+						newActionList.Add(TOKENS._21 , new ReduceAction ( CreateP_operand  ));
+						newActionList.Add(TOKENS._22 , new ReduceAction ( CreateP_operand  ));
+						newActionList.Add(TOKENS._23 , new ReduceAction ( CreateP_operand  ));
+						newActionList.Add(TOKENS._24 , new ReduceAction ( CreateP_operand  ));
+						actionTable[151] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 99  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 100  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 101  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 102  ));
+						actionTable[152] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._10 , new ReduceAction ( CreateP1_relexpr  ));
+						newActionList.Add(TOKENS._12 , new ReduceAction ( CreateP1_relexpr  ));
+						newActionList.Add(TOKENS._13 , new ReduceAction ( CreateP1_relexpr  ));
+						newActionList.Add(TOKENS._21 , new ShiftAction ( 212  ));
+						newActionList.Add(TOKENS._22 , new ShiftAction ( 213  ));
+						newActionList.Add(TOKENS._23 , new ShiftAction ( 214  ));
+						newActionList.Add(TOKENS._24 , new ShiftAction ( 215  ));
+						actionTable[153] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._10 , new ReduceAction ( CreateP2_relexpr  ));
+						newActionList.Add(TOKENS._12 , new ReduceAction ( CreateP2_relexpr  ));
+						newActionList.Add(TOKENS._13 , new ReduceAction ( CreateP2_relexpr  ));
+						newActionList.Add(TOKENS._21 , new ShiftAction ( 212  ));
+						newActionList.Add(TOKENS._22 , new ShiftAction ( 213  ));
+						newActionList.Add(TOKENS._23 , new ShiftAction ( 214  ));
+						newActionList.Add(TOKENS._24 , new ShiftAction ( 215  ));
+						actionTable[154] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._10 , new ReduceAction ( CreateP3_relexpr  ));
+						newActionList.Add(TOKENS._12 , new ReduceAction ( CreateP3_relexpr  ));
+						newActionList.Add(TOKENS._13 , new ReduceAction ( CreateP3_relexpr  ));
+						newActionList.Add(TOKENS._21 , new ShiftAction ( 212  ));
+						newActionList.Add(TOKENS._22 , new ShiftAction ( 213  ));
+						newActionList.Add(TOKENS._23 , new ShiftAction ( 214  ));
+						newActionList.Add(TOKENS._24 , new ShiftAction ( 215  ));
+						actionTable[155] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 162  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 163  ));
+						newActionList.Add(TOKENS._5 , new ShiftAction ( 164  ));
+						newActionList.Add(TOKENS._7 , new ShiftAction ( 218  ));
+						newActionList.Add(TOKENS._9 , new ShiftAction ( 165  ));
+						newActionList.Add(TOKENS._11 , new ShiftAction ( 166  ));
+						actionTable[156] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ReduceAction ( CreateP1_stmts  ));
+						newActionList.Add(TOKENS.id , new ReduceAction ( CreateP1_stmts  ));
+						newActionList.Add(TOKENS._5 , new ReduceAction ( CreateP1_stmts  ));
+						newActionList.Add(TOKENS._7 , new ReduceAction ( CreateP1_stmts  ));
+						newActionList.Add(TOKENS._9 , new ReduceAction ( CreateP1_stmts  ));
+						newActionList.Add(TOKENS._11 , new ReduceAction ( CreateP1_stmts  ));
+						actionTable[157] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ReduceAction ( CreateP_stmt  ));
+						newActionList.Add(TOKENS.id , new ReduceAction ( CreateP_stmt  ));
+						newActionList.Add(TOKENS._5 , new ReduceAction ( CreateP_stmt  ));
+						newActionList.Add(TOKENS._7 , new ReduceAction ( CreateP_stmt  ));
+						newActionList.Add(TOKENS._9 , new ReduceAction ( CreateP_stmt  ));
+						newActionList.Add(TOKENS._11 , new ReduceAction ( CreateP_stmt  ));
+						actionTable[158] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ReduceAction ( CreateP1_stmt  ));
+						newActionList.Add(TOKENS.id , new ReduceAction ( CreateP1_stmt  ));
+						newActionList.Add(TOKENS._5 , new ReduceAction ( CreateP1_stmt  ));
+						newActionList.Add(TOKENS._7 , new ReduceAction ( CreateP1_stmt  ));
+						newActionList.Add(TOKENS._9 , new ReduceAction ( CreateP1_stmt  ));
+						newActionList.Add(TOKENS._11 , new ReduceAction ( CreateP1_stmt  ));
+						actionTable[159] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ReduceAction ( CreateP2_stmt  ));
+						newActionList.Add(TOKENS.id , new ReduceAction ( CreateP2_stmt  ));
+						newActionList.Add(TOKENS._5 , new ReduceAction ( CreateP2_stmt  ));
+						newActionList.Add(TOKENS._7 , new ReduceAction ( CreateP2_stmt  ));
+						newActionList.Add(TOKENS._9 , new ReduceAction ( CreateP2_stmt  ));
+						newActionList.Add(TOKENS._11 , new ReduceAction ( CreateP2_stmt  ));
+						actionTable[160] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ReduceAction ( CreateP3_stmt  ));
+						newActionList.Add(TOKENS.id , new ReduceAction ( CreateP3_stmt  ));
+						newActionList.Add(TOKENS._5 , new ReduceAction ( CreateP3_stmt  ));
+						newActionList.Add(TOKENS._7 , new ReduceAction ( CreateP3_stmt  ));
+						newActionList.Add(TOKENS._9 , new ReduceAction ( CreateP3_stmt  ));
+						newActionList.Add(TOKENS._11 , new ReduceAction ( CreateP3_stmt  ));
+						actionTable[161] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._1 , new ShiftAction ( 219  ));
+						actionTable[162] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._3 , new ShiftAction ( 220  ));
+						actionTable[163] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 37  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 38  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 39  ));
+						newActionList.Add(TOKENS._14 , new ShiftAction ( 40  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 41  ));
+						actionTable[164] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 37  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 38  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 39  ));
+						newActionList.Add(TOKENS._14 , new ShiftAction ( 45  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 46  ));
+						actionTable[165] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS.id , new ShiftAction ( 48  ));
+						actionTable[166] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._10 , new ReduceAction ( CreateP_boolexpr  ));
+						newActionList.Add(TOKENS._12 , new ReduceAction ( CreateP_boolexpr  ));
+						newActionList.Add(TOKENS._13 , new ReduceAction ( CreateP_boolexpr  ));
+						actionTable[167] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._10 , new ReduceAction ( CreateP1_boolexpr  ));
+						newActionList.Add(TOKENS._12 , new ReduceAction ( CreateP1_boolexpr  ));
+						newActionList.Add(TOKENS._13 , new ReduceAction ( CreateP1_boolexpr  ));
+						actionTable[168] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._10 , new ReduceAction ( CreateP3_boolexpr  ));
+						newActionList.Add(TOKENS._12 , new ReduceAction ( CreateP3_boolexpr  ));
+						newActionList.Add(TOKENS._13 , new ReduceAction ( CreateP3_boolexpr  ));
+						actionTable[169] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._1 , new ReduceAction ( CreateP_expr  ));
+						newActionList.Add(TOKENS._21 , new ShiftAction ( 93  ));
+						newActionList.Add(TOKENS._22 , new ShiftAction ( 94  ));
+						newActionList.Add(TOKENS._23 , new ShiftAction ( 95  ));
+						newActionList.Add(TOKENS._24 , new ShiftAction ( 96  ));
+						actionTable[170] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._1 , new ReduceAction ( CreateP1_expr  ));
+						newActionList.Add(TOKENS._21 , new ShiftAction ( 93  ));
+						newActionList.Add(TOKENS._22 , new ShiftAction ( 94  ));
+						newActionList.Add(TOKENS._23 , new ShiftAction ( 95  ));
+						newActionList.Add(TOKENS._24 , new ShiftAction ( 96  ));
+						actionTable[171] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._1 , new ReduceAction ( CreateP2_expr  ));
+						newActionList.Add(TOKENS._21 , new ShiftAction ( 93  ));
+						newActionList.Add(TOKENS._22 , new ShiftAction ( 94  ));
+						newActionList.Add(TOKENS._23 , new ShiftAction ( 95  ));
+						newActionList.Add(TOKENS._24 , new ShiftAction ( 96  ));
+						actionTable[172] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._1 , new ReduceAction ( CreateP4_expr  ));
+						newActionList.Add(TOKENS._21 , new ShiftAction ( 93  ));
+						newActionList.Add(TOKENS._22 , new ShiftAction ( 94  ));
+						newActionList.Add(TOKENS._23 , new ShiftAction ( 95  ));
+						newActionList.Add(TOKENS._24 , new ShiftAction ( 96  ));
+						actionTable[173] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._1 , new ReduceAction ( CreateP3_expr  ));
+						newActionList.Add(TOKENS._21 , new ReduceAction ( CreateP3_expr  ));
+						newActionList.Add(TOKENS._22 , new ReduceAction ( CreateP3_expr  ));
+						newActionList.Add(TOKENS._23 , new ReduceAction ( CreateP3_expr  ));
+						newActionList.Add(TOKENS._24 , new ReduceAction ( CreateP3_expr  ));
+						actionTable[174] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 99  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 100  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 101  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 102  ));
+						actionTable[175] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 99  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 100  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 101  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 102  ));
+						actionTable[176] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 99  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 100  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 101  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 102  ));
+						actionTable[177] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 99  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 100  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 101  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 102  ));
+						actionTable[178] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._16 , new ShiftAction ( 228  ));
+						newActionList.Add(TOKENS._21 , new ShiftAction ( 175  ));
+						newActionList.Add(TOKENS._22 , new ShiftAction ( 176  ));
+						newActionList.Add(TOKENS._23 , new ShiftAction ( 177  ));
+						newActionList.Add(TOKENS._24 , new ShiftAction ( 178  ));
+						actionTable[179] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 105  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 106  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 107  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 108  ));
+						actionTable[180] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 105  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 106  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 107  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 108  ));
+						actionTable[181] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 105  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 106  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 107  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 108  ));
+						actionTable[182] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 105  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 106  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 107  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 108  ));
+						actionTable[183] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._16 , new ShiftAction ( 233  ));
+						newActionList.Add(TOKENS._21 , new ShiftAction ( 175  ));
+						newActionList.Add(TOKENS._22 , new ShiftAction ( 176  ));
+						newActionList.Add(TOKENS._23 , new ShiftAction ( 177  ));
+						newActionList.Add(TOKENS._24 , new ShiftAction ( 178  ));
+						actionTable[184] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._16 , new ShiftAction ( 130  ));
+						newActionList.Add(TOKENS._21 , new ShiftAction ( 175  ));
+						newActionList.Add(TOKENS._22 , new ShiftAction ( 176  ));
+						newActionList.Add(TOKENS._23 , new ShiftAction ( 177  ));
+						newActionList.Add(TOKENS._24 , new ShiftAction ( 178  ));
+						actionTable[185] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ReduceAction ( CreateP_stmts  ));
+						newActionList.Add(TOKENS.id , new ReduceAction ( CreateP_stmts  ));
+						newActionList.Add(TOKENS._5 , new ReduceAction ( CreateP_stmts  ));
+						newActionList.Add(TOKENS._7 , new ReduceAction ( CreateP_stmts  ));
+						newActionList.Add(TOKENS._8 , new ReduceAction ( CreateP_stmts  ));
+						newActionList.Add(TOKENS._9 , new ReduceAction ( CreateP_stmts  ));
+						newActionList.Add(TOKENS._11 , new ReduceAction ( CreateP_stmts  ));
+						actionTable[186] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._5 , new ShiftAction ( 234  ));
+						actionTable[187] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 162  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 163  ));
+						newActionList.Add(TOKENS._5 , new ShiftAction ( 164  ));
+						newActionList.Add(TOKENS._9 , new ShiftAction ( 165  ));
+						newActionList.Add(TOKENS._11 , new ShiftAction ( 166  ));
+						actionTable[188] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ErrorReduceAction ( Sa.OnErrstmt_4  ));
+						newActionList.Add(TOKENS.id , new ErrorReduceAction ( Sa.OnErrstmt_4  ));
+						newActionList.Add(TOKENS._5 , new ErrorReduceAction ( Sa.OnErrstmt_4  ));
+						newActionList.Add(TOKENS._7 , new ErrorReduceAction ( Sa.OnErrstmt_4  ));
+						newActionList.Add(TOKENS._8 , new ErrorReduceAction ( Sa.OnErrstmt_4  ));
+						newActionList.Add(TOKENS._9 , new ErrorReduceAction ( Sa.OnErrstmt_4  ));
+						newActionList.Add(TOKENS._11 , new ErrorReduceAction ( Sa.OnErrstmt_4  ));
+						actionTable[189] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 54  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 55  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 56  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 57  ));
+						actionTable[190] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._6 , new ShiftAction ( 237  ));
+						newActionList.Add(TOKENS._12 , new ShiftAction ( 67  ));
+						newActionList.Add(TOKENS._13 , new ShiftAction ( 68  ));
+						actionTable[191] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._10 , new ShiftAction ( 238  ));
+						newActionList.Add(TOKENS._12 , new ShiftAction ( 84  ));
+						newActionList.Add(TOKENS._13 , new ShiftAction ( 85  ));
+						actionTable[192] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._1 , new ShiftAction ( 239  ));
+						actionTable[193] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._12 , new ReduceAction ( CreateP_relexpr  ));
+						newActionList.Add(TOKENS._13 , new ReduceAction ( CreateP_relexpr  ));
+						newActionList.Add(TOKENS._16 , new ReduceAction ( CreateP_relexpr  ));
+						newActionList.Add(TOKENS._21 , new ShiftAction ( 240  ));
+						newActionList.Add(TOKENS._22 , new ShiftAction ( 241  ));
+						newActionList.Add(TOKENS._23 , new ShiftAction ( 242  ));
+						newActionList.Add(TOKENS._24 , new ShiftAction ( 243  ));
+						actionTable[194] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._12 , new ReduceAction ( CreateP5_expr  ));
+						newActionList.Add(TOKENS._13 , new ReduceAction ( CreateP5_expr  ));
+						newActionList.Add(TOKENS._16 , new ReduceAction ( CreateP5_expr  ));
+						newActionList.Add(TOKENS._21 , new ReduceAction ( CreateP5_expr  ));
+						newActionList.Add(TOKENS._22 , new ReduceAction ( CreateP5_expr  ));
+						newActionList.Add(TOKENS._23 , new ReduceAction ( CreateP5_expr  ));
+						newActionList.Add(TOKENS._24 , new ReduceAction ( CreateP5_expr  ));
+						actionTable[195] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._12 , new ErrorReduceAction ( Sa.OnErrexpr_6  ));
+						newActionList.Add(TOKENS._13 , new ErrorReduceAction ( Sa.OnErrexpr_6  ));
+						newActionList.Add(TOKENS._16 , new ErrorReduceAction ( Sa.OnErrexpr_6  ));
+						newActionList.Add(TOKENS._21 , new ErrorReduceAction ( Sa.OnErrexpr_6  ));
+						newActionList.Add(TOKENS._22 , new ErrorReduceAction ( Sa.OnErrexpr_6  ));
+						newActionList.Add(TOKENS._23 , new ErrorReduceAction ( Sa.OnErrexpr_6  ));
+						newActionList.Add(TOKENS._24 , new ErrorReduceAction ( Sa.OnErrexpr_6  ));
+						actionTable[196] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._12 , new ReduceAction ( CreateP1_operand  ));
+						newActionList.Add(TOKENS._13 , new ReduceAction ( CreateP1_operand  ));
+						newActionList.Add(TOKENS._16 , new ReduceAction ( CreateP1_operand  ));
+						newActionList.Add(TOKENS._21 , new ReduceAction ( CreateP1_operand  ));
+						newActionList.Add(TOKENS._22 , new ReduceAction ( CreateP1_operand  ));
+						newActionList.Add(TOKENS._23 , new ReduceAction ( CreateP1_operand  ));
+						newActionList.Add(TOKENS._24 , new ReduceAction ( CreateP1_operand  ));
+						actionTable[197] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._12 , new ReduceAction ( CreateP_operand  ));
+						newActionList.Add(TOKENS._13 , new ReduceAction ( CreateP_operand  ));
+						newActionList.Add(TOKENS._16 , new ReduceAction ( CreateP_operand  ));
+						newActionList.Add(TOKENS._21 , new ReduceAction ( CreateP_operand  ));
+						newActionList.Add(TOKENS._22 , new ReduceAction ( CreateP_operand  ));
+						newActionList.Add(TOKENS._23 , new ReduceAction ( CreateP_operand  ));
+						newActionList.Add(TOKENS._24 , new ReduceAction ( CreateP_operand  ));
+						actionTable[198] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 99  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 100  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 101  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 102  ));
+						actionTable[199] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._12 , new ReduceAction ( CreateP1_relexpr  ));
+						newActionList.Add(TOKENS._13 , new ReduceAction ( CreateP1_relexpr  ));
+						newActionList.Add(TOKENS._16 , new ReduceAction ( CreateP1_relexpr  ));
+						newActionList.Add(TOKENS._21 , new ShiftAction ( 240  ));
+						newActionList.Add(TOKENS._22 , new ShiftAction ( 241  ));
+						newActionList.Add(TOKENS._23 , new ShiftAction ( 242  ));
+						newActionList.Add(TOKENS._24 , new ShiftAction ( 243  ));
+						actionTable[200] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._12 , new ReduceAction ( CreateP2_relexpr  ));
+						newActionList.Add(TOKENS._13 , new ReduceAction ( CreateP2_relexpr  ));
+						newActionList.Add(TOKENS._16 , new ReduceAction ( CreateP2_relexpr  ));
+						newActionList.Add(TOKENS._21 , new ShiftAction ( 240  ));
+						newActionList.Add(TOKENS._22 , new ShiftAction ( 241  ));
+						newActionList.Add(TOKENS._23 , new ShiftAction ( 242  ));
+						newActionList.Add(TOKENS._24 , new ShiftAction ( 243  ));
+						actionTable[201] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._12 , new ReduceAction ( CreateP3_relexpr  ));
+						newActionList.Add(TOKENS._13 , new ReduceAction ( CreateP3_relexpr  ));
+						newActionList.Add(TOKENS._16 , new ReduceAction ( CreateP3_relexpr  ));
+						newActionList.Add(TOKENS._21 , new ShiftAction ( 240  ));
+						newActionList.Add(TOKENS._22 , new ShiftAction ( 241  ));
+						newActionList.Add(TOKENS._23 , new ShiftAction ( 242  ));
+						newActionList.Add(TOKENS._24 , new ShiftAction ( 243  ));
+						actionTable[202] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._16 , new ReduceAction ( CreateP_expr  ));
+						newActionList.Add(TOKENS._17 , new ReduceAction ( CreateP_expr  ));
+						newActionList.Add(TOKENS._18 , new ReduceAction ( CreateP_expr  ));
+						newActionList.Add(TOKENS._19 , new ReduceAction ( CreateP_expr  ));
+						newActionList.Add(TOKENS._20 , new ReduceAction ( CreateP_expr  ));
+						newActionList.Add(TOKENS._21 , new ShiftAction ( 135  ));
+						newActionList.Add(TOKENS._22 , new ShiftAction ( 136  ));
+						newActionList.Add(TOKENS._23 , new ShiftAction ( 137  ));
+						newActionList.Add(TOKENS._24 , new ShiftAction ( 138  ));
+						actionTable[203] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 99  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 100  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 101  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 102  ));
+						actionTable[204] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._16 , new ReduceAction ( CreateP1_expr  ));
+						newActionList.Add(TOKENS._17 , new ReduceAction ( CreateP1_expr  ));
+						newActionList.Add(TOKENS._18 , new ReduceAction ( CreateP1_expr  ));
+						newActionList.Add(TOKENS._19 , new ReduceAction ( CreateP1_expr  ));
+						newActionList.Add(TOKENS._20 , new ReduceAction ( CreateP1_expr  ));
+						newActionList.Add(TOKENS._21 , new ShiftAction ( 135  ));
+						newActionList.Add(TOKENS._22 , new ShiftAction ( 136  ));
+						newActionList.Add(TOKENS._23 , new ShiftAction ( 137  ));
+						newActionList.Add(TOKENS._24 , new ShiftAction ( 138  ));
+						actionTable[205] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._16 , new ReduceAction ( CreateP2_expr  ));
+						newActionList.Add(TOKENS._17 , new ReduceAction ( CreateP2_expr  ));
+						newActionList.Add(TOKENS._18 , new ReduceAction ( CreateP2_expr  ));
+						newActionList.Add(TOKENS._19 , new ReduceAction ( CreateP2_expr  ));
+						newActionList.Add(TOKENS._20 , new ReduceAction ( CreateP2_expr  ));
+						newActionList.Add(TOKENS._21 , new ShiftAction ( 135  ));
+						newActionList.Add(TOKENS._22 , new ShiftAction ( 136  ));
+						newActionList.Add(TOKENS._23 , new ShiftAction ( 137  ));
+						newActionList.Add(TOKENS._24 , new ShiftAction ( 138  ));
+						actionTable[206] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._16 , new ReduceAction ( CreateP4_expr  ));
+						newActionList.Add(TOKENS._17 , new ReduceAction ( CreateP4_expr  ));
+						newActionList.Add(TOKENS._18 , new ReduceAction ( CreateP4_expr  ));
+						newActionList.Add(TOKENS._19 , new ReduceAction ( CreateP4_expr  ));
+						newActionList.Add(TOKENS._20 , new ReduceAction ( CreateP4_expr  ));
+						newActionList.Add(TOKENS._21 , new ShiftAction ( 135  ));
+						newActionList.Add(TOKENS._22 , new ShiftAction ( 136  ));
+						newActionList.Add(TOKENS._23 , new ShiftAction ( 137  ));
+						newActionList.Add(TOKENS._24 , new ShiftAction ( 138  ));
+						actionTable[207] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._12 , new ReduceAction ( CreateP_boolexpr  ));
+						newActionList.Add(TOKENS._13 , new ReduceAction ( CreateP_boolexpr  ));
+						newActionList.Add(TOKENS._16 , new ReduceAction ( CreateP_boolexpr  ));
+						actionTable[208] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._12 , new ReduceAction ( CreateP1_boolexpr  ));
+						newActionList.Add(TOKENS._13 , new ReduceAction ( CreateP1_boolexpr  ));
+						newActionList.Add(TOKENS._16 , new ReduceAction ( CreateP1_boolexpr  ));
+						actionTable[209] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._16 , new ReduceAction ( CreateP3_expr  ));
+						newActionList.Add(TOKENS._17 , new ReduceAction ( CreateP3_expr  ));
+						newActionList.Add(TOKENS._18 , new ReduceAction ( CreateP3_expr  ));
+						newActionList.Add(TOKENS._19 , new ReduceAction ( CreateP3_expr  ));
+						newActionList.Add(TOKENS._20 , new ReduceAction ( CreateP3_expr  ));
+						newActionList.Add(TOKENS._21 , new ReduceAction ( CreateP3_expr  ));
+						newActionList.Add(TOKENS._22 , new ReduceAction ( CreateP3_expr  ));
+						newActionList.Add(TOKENS._23 , new ReduceAction ( CreateP3_expr  ));
+						newActionList.Add(TOKENS._24 , new ReduceAction ( CreateP3_expr  ));
+						actionTable[210] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._12 , new ReduceAction ( CreateP3_boolexpr  ));
+						newActionList.Add(TOKENS._13 , new ReduceAction ( CreateP3_boolexpr  ));
+						newActionList.Add(TOKENS._16 , new ReduceAction ( CreateP3_boolexpr  ));
+						actionTable[211] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 149  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 150  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 151  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 152  ));
+						actionTable[212] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 149  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 150  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 151  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 152  ));
+						actionTable[213] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 149  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 150  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 151  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 152  ));
+						actionTable[214] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 149  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 150  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 151  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 152  ));
+						actionTable[215] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._16 , new ShiftAction ( 250  ));
+						newActionList.Add(TOKENS._21 , new ShiftAction ( 175  ));
+						newActionList.Add(TOKENS._22 , new ShiftAction ( 176  ));
+						newActionList.Add(TOKENS._23 , new ShiftAction ( 177  ));
+						newActionList.Add(TOKENS._24 , new ShiftAction ( 178  ));
+						actionTable[216] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ReduceAction ( CreateP_stmts  ));
+						newActionList.Add(TOKENS.id , new ReduceAction ( CreateP_stmts  ));
+						newActionList.Add(TOKENS._5 , new ReduceAction ( CreateP_stmts  ));
+						newActionList.Add(TOKENS._7 , new ReduceAction ( CreateP_stmts  ));
+						newActionList.Add(TOKENS._9 , new ReduceAction ( CreateP_stmts  ));
+						newActionList.Add(TOKENS._11 , new ReduceAction ( CreateP_stmts  ));
+						actionTable[217] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._9 , new ShiftAction ( 251  ));
+						actionTable[218] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ErrorReduceAction ( Sa.OnErrstmt_4  ));
+						newActionList.Add(TOKENS.id , new ErrorReduceAction ( Sa.OnErrstmt_4  ));
+						newActionList.Add(TOKENS._5 , new ErrorReduceAction ( Sa.OnErrstmt_4  ));
+						newActionList.Add(TOKENS._7 , new ErrorReduceAction ( Sa.OnErrstmt_4  ));
+						newActionList.Add(TOKENS._9 , new ErrorReduceAction ( Sa.OnErrstmt_4  ));
+						newActionList.Add(TOKENS._11 , new ErrorReduceAction ( Sa.OnErrstmt_4  ));
+						actionTable[219] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 54  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 55  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 56  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 57  ));
+						actionTable[220] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._6 , new ShiftAction ( 253  ));
+						newActionList.Add(TOKENS._12 , new ShiftAction ( 67  ));
+						newActionList.Add(TOKENS._13 , new ShiftAction ( 68  ));
+						actionTable[221] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._10 , new ShiftAction ( 254  ));
+						newActionList.Add(TOKENS._12 , new ShiftAction ( 84  ));
+						newActionList.Add(TOKENS._13 , new ShiftAction ( 85  ));
+						actionTable[222] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._1 , new ShiftAction ( 255  ));
+						actionTable[223] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._16 , new ReduceAction ( CreateP_expr  ));
+						newActionList.Add(TOKENS._21 , new ShiftAction ( 175  ));
+						newActionList.Add(TOKENS._22 , new ShiftAction ( 176  ));
+						newActionList.Add(TOKENS._23 , new ShiftAction ( 177  ));
+						newActionList.Add(TOKENS._24 , new ShiftAction ( 178  ));
+						actionTable[224] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._16 , new ReduceAction ( CreateP1_expr  ));
+						newActionList.Add(TOKENS._21 , new ShiftAction ( 175  ));
+						newActionList.Add(TOKENS._22 , new ShiftAction ( 176  ));
+						newActionList.Add(TOKENS._23 , new ShiftAction ( 177  ));
+						newActionList.Add(TOKENS._24 , new ShiftAction ( 178  ));
+						actionTable[225] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._16 , new ReduceAction ( CreateP2_expr  ));
+						newActionList.Add(TOKENS._21 , new ShiftAction ( 175  ));
+						newActionList.Add(TOKENS._22 , new ShiftAction ( 176  ));
+						newActionList.Add(TOKENS._23 , new ShiftAction ( 177  ));
+						newActionList.Add(TOKENS._24 , new ShiftAction ( 178  ));
+						actionTable[226] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._16 , new ReduceAction ( CreateP4_expr  ));
+						newActionList.Add(TOKENS._21 , new ShiftAction ( 175  ));
+						newActionList.Add(TOKENS._22 , new ShiftAction ( 176  ));
+						newActionList.Add(TOKENS._23 , new ShiftAction ( 177  ));
+						newActionList.Add(TOKENS._24 , new ShiftAction ( 178  ));
+						actionTable[227] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._16 , new ReduceAction ( CreateP3_expr  ));
+						newActionList.Add(TOKENS._21 , new ReduceAction ( CreateP3_expr  ));
+						newActionList.Add(TOKENS._22 , new ReduceAction ( CreateP3_expr  ));
+						newActionList.Add(TOKENS._23 , new ReduceAction ( CreateP3_expr  ));
+						newActionList.Add(TOKENS._24 , new ReduceAction ( CreateP3_expr  ));
+						actionTable[228] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._6 , new ReduceAction ( CreateP_expr  ));
+						newActionList.Add(TOKENS._12 , new ReduceAction ( CreateP_expr  ));
+						newActionList.Add(TOKENS._13 , new ReduceAction ( CreateP_expr  ));
+						newActionList.Add(TOKENS._21 , new ShiftAction ( 180  ));
+						newActionList.Add(TOKENS._22 , new ShiftAction ( 181  ));
+						newActionList.Add(TOKENS._23 , new ShiftAction ( 182  ));
+						newActionList.Add(TOKENS._24 , new ShiftAction ( 183  ));
+						actionTable[229] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._6 , new ReduceAction ( CreateP1_expr  ));
+						newActionList.Add(TOKENS._12 , new ReduceAction ( CreateP1_expr  ));
+						newActionList.Add(TOKENS._13 , new ReduceAction ( CreateP1_expr  ));
+						newActionList.Add(TOKENS._21 , new ShiftAction ( 180  ));
+						newActionList.Add(TOKENS._22 , new ShiftAction ( 181  ));
+						newActionList.Add(TOKENS._23 , new ShiftAction ( 182  ));
+						newActionList.Add(TOKENS._24 , new ShiftAction ( 183  ));
+						actionTable[230] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._6 , new ReduceAction ( CreateP2_expr  ));
+						newActionList.Add(TOKENS._12 , new ReduceAction ( CreateP2_expr  ));
+						newActionList.Add(TOKENS._13 , new ReduceAction ( CreateP2_expr  ));
+						newActionList.Add(TOKENS._21 , new ShiftAction ( 180  ));
+						newActionList.Add(TOKENS._22 , new ShiftAction ( 181  ));
+						newActionList.Add(TOKENS._23 , new ShiftAction ( 182  ));
+						newActionList.Add(TOKENS._24 , new ShiftAction ( 183  ));
+						actionTable[231] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._6 , new ReduceAction ( CreateP4_expr  ));
+						newActionList.Add(TOKENS._12 , new ReduceAction ( CreateP4_expr  ));
+						newActionList.Add(TOKENS._13 , new ReduceAction ( CreateP4_expr  ));
+						newActionList.Add(TOKENS._21 , new ShiftAction ( 180  ));
+						newActionList.Add(TOKENS._22 , new ShiftAction ( 181  ));
+						newActionList.Add(TOKENS._23 , new ShiftAction ( 182  ));
+						newActionList.Add(TOKENS._24 , new ShiftAction ( 183  ));
+						actionTable[232] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._6 , new ReduceAction ( CreateP3_expr  ));
+						newActionList.Add(TOKENS._12 , new ReduceAction ( CreateP3_expr  ));
+						newActionList.Add(TOKENS._13 , new ReduceAction ( CreateP3_expr  ));
+						newActionList.Add(TOKENS._21 , new ReduceAction ( CreateP3_expr  ));
+						newActionList.Add(TOKENS._22 , new ReduceAction ( CreateP3_expr  ));
+						newActionList.Add(TOKENS._23 , new ReduceAction ( CreateP3_expr  ));
+						newActionList.Add(TOKENS._24 , new ReduceAction ( CreateP3_expr  ));
+						actionTable[233] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._1 , new ShiftAction ( 256  ));
+						actionTable[234] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 162  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 163  ));
+						newActionList.Add(TOKENS._5 , new ShiftAction ( 164  ));
+						newActionList.Add(TOKENS._7 , new ShiftAction ( 257  ));
+						newActionList.Add(TOKENS._9 , new ShiftAction ( 165  ));
+						newActionList.Add(TOKENS._11 , new ShiftAction ( 166  ));
+						actionTable[235] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._1 , new ShiftAction ( 258  ));
+						newActionList.Add(TOKENS._21 , new ShiftAction ( 93  ));
+						newActionList.Add(TOKENS._22 , new ShiftAction ( 94  ));
+						newActionList.Add(TOKENS._23 , new ShiftAction ( 95  ));
+						newActionList.Add(TOKENS._24 , new ShiftAction ( 96  ));
+						actionTable[236] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 123  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 124  ));
+						newActionList.Add(TOKENS._5 , new ShiftAction ( 125  ));
+						newActionList.Add(TOKENS._9 , new ShiftAction ( 126  ));
+						newActionList.Add(TOKENS._11 , new ShiftAction ( 127  ));
+						actionTable[237] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 162  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 163  ));
+						newActionList.Add(TOKENS._5 , new ShiftAction ( 164  ));
+						newActionList.Add(TOKENS._9 , new ShiftAction ( 165  ));
+						newActionList.Add(TOKENS._11 , new ShiftAction ( 166  ));
+						actionTable[238] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ReduceAction ( CreateP_outputstmt  ));
+						newActionList.Add(TOKENS.id , new ReduceAction ( CreateP_outputstmt  ));
+						newActionList.Add(TOKENS._5 , new ReduceAction ( CreateP_outputstmt  ));
+						newActionList.Add(TOKENS._7 , new ReduceAction ( CreateP_outputstmt  ));
+						newActionList.Add(TOKENS._8 , new ReduceAction ( CreateP_outputstmt  ));
+						newActionList.Add(TOKENS._9 , new ReduceAction ( CreateP_outputstmt  ));
+						newActionList.Add(TOKENS._11 , new ReduceAction ( CreateP_outputstmt  ));
+						actionTable[239] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 196  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 197  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 198  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 199  ));
+						actionTable[240] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 196  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 197  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 198  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 199  ));
+						actionTable[241] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 196  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 197  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 198  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 199  ));
+						actionTable[242] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 196  ));
+						newActionList.Add(TOKENS.num , new ShiftAction ( 197  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 198  ));
+						newActionList.Add(TOKENS._15 , new ShiftAction ( 199  ));
+						actionTable[243] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._16 , new ShiftAction ( 265  ));
+						newActionList.Add(TOKENS._21 , new ShiftAction ( 175  ));
+						newActionList.Add(TOKENS._22 , new ShiftAction ( 176  ));
+						newActionList.Add(TOKENS._23 , new ShiftAction ( 177  ));
+						newActionList.Add(TOKENS._24 , new ShiftAction ( 178  ));
+						actionTable[244] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._16 , new ShiftAction ( 210  ));
+						newActionList.Add(TOKENS._21 , new ShiftAction ( 175  ));
+						newActionList.Add(TOKENS._22 , new ShiftAction ( 176  ));
+						newActionList.Add(TOKENS._23 , new ShiftAction ( 177  ));
+						newActionList.Add(TOKENS._24 , new ShiftAction ( 178  ));
+						actionTable[245] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._10 , new ReduceAction ( CreateP_expr  ));
+						newActionList.Add(TOKENS._12 , new ReduceAction ( CreateP_expr  ));
+						newActionList.Add(TOKENS._13 , new ReduceAction ( CreateP_expr  ));
+						newActionList.Add(TOKENS._21 , new ShiftAction ( 212  ));
+						newActionList.Add(TOKENS._22 , new ShiftAction ( 213  ));
+						newActionList.Add(TOKENS._23 , new ShiftAction ( 214  ));
+						newActionList.Add(TOKENS._24 , new ShiftAction ( 215  ));
+						actionTable[246] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._10 , new ReduceAction ( CreateP1_expr  ));
+						newActionList.Add(TOKENS._12 , new ReduceAction ( CreateP1_expr  ));
+						newActionList.Add(TOKENS._13 , new ReduceAction ( CreateP1_expr  ));
+						newActionList.Add(TOKENS._21 , new ShiftAction ( 212  ));
+						newActionList.Add(TOKENS._22 , new ShiftAction ( 213  ));
+						newActionList.Add(TOKENS._23 , new ShiftAction ( 214  ));
+						newActionList.Add(TOKENS._24 , new ShiftAction ( 215  ));
+						actionTable[247] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._10 , new ReduceAction ( CreateP2_expr  ));
+						newActionList.Add(TOKENS._12 , new ReduceAction ( CreateP2_expr  ));
+						newActionList.Add(TOKENS._13 , new ReduceAction ( CreateP2_expr  ));
+						newActionList.Add(TOKENS._21 , new ShiftAction ( 212  ));
+						newActionList.Add(TOKENS._22 , new ShiftAction ( 213  ));
+						newActionList.Add(TOKENS._23 , new ShiftAction ( 214  ));
+						newActionList.Add(TOKENS._24 , new ShiftAction ( 215  ));
+						actionTable[248] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._10 , new ReduceAction ( CreateP4_expr  ));
+						newActionList.Add(TOKENS._12 , new ReduceAction ( CreateP4_expr  ));
+						newActionList.Add(TOKENS._13 , new ReduceAction ( CreateP4_expr  ));
+						newActionList.Add(TOKENS._21 , new ShiftAction ( 212  ));
+						newActionList.Add(TOKENS._22 , new ShiftAction ( 213  ));
+						newActionList.Add(TOKENS._23 , new ShiftAction ( 214  ));
+						newActionList.Add(TOKENS._24 , new ShiftAction ( 215  ));
+						actionTable[249] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._10 , new ReduceAction ( CreateP3_expr  ));
+						newActionList.Add(TOKENS._12 , new ReduceAction ( CreateP3_expr  ));
+						newActionList.Add(TOKENS._13 , new ReduceAction ( CreateP3_expr  ));
+						newActionList.Add(TOKENS._21 , new ReduceAction ( CreateP3_expr  ));
+						newActionList.Add(TOKENS._22 , new ReduceAction ( CreateP3_expr  ));
+						newActionList.Add(TOKENS._23 , new ReduceAction ( CreateP3_expr  ));
+						newActionList.Add(TOKENS._24 , new ReduceAction ( CreateP3_expr  ));
+						actionTable[250] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._1 , new ShiftAction ( 266  ));
+						actionTable[251] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._1 , new ShiftAction ( 267  ));
+						newActionList.Add(TOKENS._21 , new ShiftAction ( 93  ));
+						newActionList.Add(TOKENS._22 , new ShiftAction ( 94  ));
+						newActionList.Add(TOKENS._23 , new ShiftAction ( 95  ));
+						newActionList.Add(TOKENS._24 , new ShiftAction ( 96  ));
+						actionTable[252] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 123  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 124  ));
+						newActionList.Add(TOKENS._5 , new ShiftAction ( 125  ));
+						newActionList.Add(TOKENS._9 , new ShiftAction ( 126  ));
+						newActionList.Add(TOKENS._11 , new ShiftAction ( 127  ));
+						actionTable[253] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 162  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 163  ));
+						newActionList.Add(TOKENS._5 , new ShiftAction ( 164  ));
+						newActionList.Add(TOKENS._9 , new ShiftAction ( 165  ));
+						newActionList.Add(TOKENS._11 , new ShiftAction ( 166  ));
+						actionTable[254] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ReduceAction ( CreateP_outputstmt  ));
+						newActionList.Add(TOKENS.id , new ReduceAction ( CreateP_outputstmt  ));
+						newActionList.Add(TOKENS._5 , new ReduceAction ( CreateP_outputstmt  ));
+						newActionList.Add(TOKENS._7 , new ReduceAction ( CreateP_outputstmt  ));
+						newActionList.Add(TOKENS._9 , new ReduceAction ( CreateP_outputstmt  ));
+						newActionList.Add(TOKENS._11 , new ReduceAction ( CreateP_outputstmt  ));
+						actionTable[255] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ReduceAction ( CreateP_ifstmt  ));
+						newActionList.Add(TOKENS.id , new ReduceAction ( CreateP_ifstmt  ));
+						newActionList.Add(TOKENS._0 , new ReduceAction ( CreateP_ifstmt  ));
+						newActionList.Add(TOKENS._5 , new ReduceAction ( CreateP_ifstmt  ));
+						newActionList.Add(TOKENS._9 , new ReduceAction ( CreateP_ifstmt  ));
+						newActionList.Add(TOKENS._11 , new ReduceAction ( CreateP_ifstmt  ));
+						actionTable[256] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._5 , new ShiftAction ( 270  ));
+						actionTable[257] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ReduceAction ( CreateP_assignstmt  ));
+						newActionList.Add(TOKENS.id , new ReduceAction ( CreateP_assignstmt  ));
+						newActionList.Add(TOKENS._5 , new ReduceAction ( CreateP_assignstmt  ));
+						newActionList.Add(TOKENS._7 , new ReduceAction ( CreateP_assignstmt  ));
+						newActionList.Add(TOKENS._8 , new ReduceAction ( CreateP_assignstmt  ));
+						newActionList.Add(TOKENS._9 , new ReduceAction ( CreateP_assignstmt  ));
+						newActionList.Add(TOKENS._11 , new ReduceAction ( CreateP_assignstmt  ));
+						actionTable[258] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 123  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 124  ));
+						newActionList.Add(TOKENS._5 , new ShiftAction ( 125  ));
+						newActionList.Add(TOKENS._7 , new ShiftAction ( 271  ));
+						newActionList.Add(TOKENS._8 , new ShiftAction ( 272  ));
+						newActionList.Add(TOKENS._9 , new ShiftAction ( 126  ));
+						newActionList.Add(TOKENS._11 , new ShiftAction ( 127  ));
+						actionTable[259] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 162  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 163  ));
+						newActionList.Add(TOKENS._5 , new ShiftAction ( 164  ));
+						newActionList.Add(TOKENS._7 , new ShiftAction ( 273  ));
+						newActionList.Add(TOKENS._9 , new ShiftAction ( 165  ));
+						newActionList.Add(TOKENS._11 , new ShiftAction ( 166  ));
+						actionTable[260] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._12 , new ReduceAction ( CreateP_expr  ));
+						newActionList.Add(TOKENS._13 , new ReduceAction ( CreateP_expr  ));
+						newActionList.Add(TOKENS._16 , new ReduceAction ( CreateP_expr  ));
+						newActionList.Add(TOKENS._21 , new ShiftAction ( 240  ));
+						newActionList.Add(TOKENS._22 , new ShiftAction ( 241  ));
+						newActionList.Add(TOKENS._23 , new ShiftAction ( 242  ));
+						newActionList.Add(TOKENS._24 , new ShiftAction ( 243  ));
+						actionTable[261] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._12 , new ReduceAction ( CreateP1_expr  ));
+						newActionList.Add(TOKENS._13 , new ReduceAction ( CreateP1_expr  ));
+						newActionList.Add(TOKENS._16 , new ReduceAction ( CreateP1_expr  ));
+						newActionList.Add(TOKENS._21 , new ShiftAction ( 240  ));
+						newActionList.Add(TOKENS._22 , new ShiftAction ( 241  ));
+						newActionList.Add(TOKENS._23 , new ShiftAction ( 242  ));
+						newActionList.Add(TOKENS._24 , new ShiftAction ( 243  ));
+						actionTable[262] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._12 , new ReduceAction ( CreateP2_expr  ));
+						newActionList.Add(TOKENS._13 , new ReduceAction ( CreateP2_expr  ));
+						newActionList.Add(TOKENS._16 , new ReduceAction ( CreateP2_expr  ));
+						newActionList.Add(TOKENS._21 , new ShiftAction ( 240  ));
+						newActionList.Add(TOKENS._22 , new ShiftAction ( 241  ));
+						newActionList.Add(TOKENS._23 , new ShiftAction ( 242  ));
+						newActionList.Add(TOKENS._24 , new ShiftAction ( 243  ));
+						actionTable[263] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._12 , new ReduceAction ( CreateP4_expr  ));
+						newActionList.Add(TOKENS._13 , new ReduceAction ( CreateP4_expr  ));
+						newActionList.Add(TOKENS._16 , new ReduceAction ( CreateP4_expr  ));
+						newActionList.Add(TOKENS._21 , new ShiftAction ( 240  ));
+						newActionList.Add(TOKENS._22 , new ShiftAction ( 241  ));
+						newActionList.Add(TOKENS._23 , new ShiftAction ( 242  ));
+						newActionList.Add(TOKENS._24 , new ShiftAction ( 243  ));
+						actionTable[264] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._12 , new ReduceAction ( CreateP3_expr  ));
+						newActionList.Add(TOKENS._13 , new ReduceAction ( CreateP3_expr  ));
+						newActionList.Add(TOKENS._16 , new ReduceAction ( CreateP3_expr  ));
+						newActionList.Add(TOKENS._21 , new ReduceAction ( CreateP3_expr  ));
+						newActionList.Add(TOKENS._22 , new ReduceAction ( CreateP3_expr  ));
+						newActionList.Add(TOKENS._23 , new ReduceAction ( CreateP3_expr  ));
+						newActionList.Add(TOKENS._24 , new ReduceAction ( CreateP3_expr  ));
+						actionTable[265] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ReduceAction ( CreateP_whilestmt  ));
+						newActionList.Add(TOKENS.id , new ReduceAction ( CreateP_whilestmt  ));
+						newActionList.Add(TOKENS._0 , new ReduceAction ( CreateP_whilestmt  ));
+						newActionList.Add(TOKENS._5 , new ReduceAction ( CreateP_whilestmt  ));
+						newActionList.Add(TOKENS._9 , new ReduceAction ( CreateP_whilestmt  ));
+						newActionList.Add(TOKENS._11 , new ReduceAction ( CreateP_whilestmt  ));
+						actionTable[266] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ReduceAction ( CreateP_assignstmt  ));
+						newActionList.Add(TOKENS.id , new ReduceAction ( CreateP_assignstmt  ));
+						newActionList.Add(TOKENS._5 , new ReduceAction ( CreateP_assignstmt  ));
+						newActionList.Add(TOKENS._7 , new ReduceAction ( CreateP_assignstmt  ));
+						newActionList.Add(TOKENS._9 , new ReduceAction ( CreateP_assignstmt  ));
+						newActionList.Add(TOKENS._11 , new ReduceAction ( CreateP_assignstmt  ));
+						actionTable[267] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 123  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 124  ));
+						newActionList.Add(TOKENS._5 , new ShiftAction ( 125  ));
+						newActionList.Add(TOKENS._7 , new ShiftAction ( 274  ));
+						newActionList.Add(TOKENS._8 , new ShiftAction ( 275  ));
+						newActionList.Add(TOKENS._9 , new ShiftAction ( 126  ));
+						newActionList.Add(TOKENS._11 , new ShiftAction ( 127  ));
+						actionTable[268] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 162  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 163  ));
+						newActionList.Add(TOKENS._5 , new ShiftAction ( 164  ));
+						newActionList.Add(TOKENS._7 , new ShiftAction ( 276  ));
+						newActionList.Add(TOKENS._9 , new ShiftAction ( 165  ));
+						newActionList.Add(TOKENS._11 , new ShiftAction ( 166  ));
+						actionTable[269] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._1 , new ShiftAction ( 277  ));
+						actionTable[270] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._5 , new ShiftAction ( 278  ));
+						actionTable[271] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 162  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 163  ));
+						newActionList.Add(TOKENS._5 , new ShiftAction ( 164  ));
+						newActionList.Add(TOKENS._9 , new ShiftAction ( 165  ));
+						newActionList.Add(TOKENS._11 , new ShiftAction ( 166  ));
+						actionTable[272] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._9 , new ShiftAction ( 280  ));
+						actionTable[273] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._5 , new ShiftAction ( 281  ));
+						actionTable[274] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 162  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 163  ));
+						newActionList.Add(TOKENS._5 , new ShiftAction ( 164  ));
+						newActionList.Add(TOKENS._9 , new ShiftAction ( 165  ));
+						newActionList.Add(TOKENS._11 , new ShiftAction ( 166  ));
+						actionTable[275] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._9 , new ShiftAction ( 283  ));
+						actionTable[276] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ReduceAction ( CreateP1_ifstmt  ));
+						newActionList.Add(TOKENS.id , new ReduceAction ( CreateP1_ifstmt  ));
+						newActionList.Add(TOKENS._0 , new ReduceAction ( CreateP1_ifstmt  ));
+						newActionList.Add(TOKENS._5 , new ReduceAction ( CreateP1_ifstmt  ));
+						newActionList.Add(TOKENS._9 , new ReduceAction ( CreateP1_ifstmt  ));
+						newActionList.Add(TOKENS._11 , new ReduceAction ( CreateP1_ifstmt  ));
+						actionTable[277] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._1 , new ShiftAction ( 284  ));
+						actionTable[278] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 162  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 163  ));
+						newActionList.Add(TOKENS._5 , new ShiftAction ( 164  ));
+						newActionList.Add(TOKENS._7 , new ShiftAction ( 285  ));
+						newActionList.Add(TOKENS._9 , new ShiftAction ( 165  ));
+						newActionList.Add(TOKENS._11 , new ShiftAction ( 166  ));
+						actionTable[279] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._1 , new ShiftAction ( 286  ));
+						actionTable[280] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._1 , new ShiftAction ( 287  ));
+						actionTable[281] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ShiftAction ( 162  ));
+						newActionList.Add(TOKENS.id , new ShiftAction ( 163  ));
+						newActionList.Add(TOKENS._5 , new ShiftAction ( 164  ));
+						newActionList.Add(TOKENS._7 , new ShiftAction ( 288  ));
+						newActionList.Add(TOKENS._9 , new ShiftAction ( 165  ));
+						newActionList.Add(TOKENS._11 , new ShiftAction ( 166  ));
+						actionTable[282] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._1 , new ShiftAction ( 289  ));
+						actionTable[283] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ReduceAction ( CreateP_ifstmt  ));
+						newActionList.Add(TOKENS.id , new ReduceAction ( CreateP_ifstmt  ));
+						newActionList.Add(TOKENS._5 , new ReduceAction ( CreateP_ifstmt  ));
+						newActionList.Add(TOKENS._7 , new ReduceAction ( CreateP_ifstmt  ));
+						newActionList.Add(TOKENS._8 , new ReduceAction ( CreateP_ifstmt  ));
+						newActionList.Add(TOKENS._9 , new ReduceAction ( CreateP_ifstmt  ));
+						newActionList.Add(TOKENS._11 , new ReduceAction ( CreateP_ifstmt  ));
+						actionTable[284] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._5 , new ShiftAction ( 290  ));
+						actionTable[285] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ReduceAction ( CreateP_whilestmt  ));
+						newActionList.Add(TOKENS.id , new ReduceAction ( CreateP_whilestmt  ));
+						newActionList.Add(TOKENS._5 , new ReduceAction ( CreateP_whilestmt  ));
+						newActionList.Add(TOKENS._7 , new ReduceAction ( CreateP_whilestmt  ));
+						newActionList.Add(TOKENS._8 , new ReduceAction ( CreateP_whilestmt  ));
+						newActionList.Add(TOKENS._9 , new ReduceAction ( CreateP_whilestmt  ));
+						newActionList.Add(TOKENS._11 , new ReduceAction ( CreateP_whilestmt  ));
+						actionTable[286] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ReduceAction ( CreateP_ifstmt  ));
+						newActionList.Add(TOKENS.id , new ReduceAction ( CreateP_ifstmt  ));
+						newActionList.Add(TOKENS._5 , new ReduceAction ( CreateP_ifstmt  ));
+						newActionList.Add(TOKENS._7 , new ReduceAction ( CreateP_ifstmt  ));
+						newActionList.Add(TOKENS._9 , new ReduceAction ( CreateP_ifstmt  ));
+						newActionList.Add(TOKENS._11 , new ReduceAction ( CreateP_ifstmt  ));
+						actionTable[287] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._5 , new ShiftAction ( 291  ));
+						actionTable[288] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ReduceAction ( CreateP_whilestmt  ));
+						newActionList.Add(TOKENS.id , new ReduceAction ( CreateP_whilestmt  ));
+						newActionList.Add(TOKENS._5 , new ReduceAction ( CreateP_whilestmt  ));
+						newActionList.Add(TOKENS._7 , new ReduceAction ( CreateP_whilestmt  ));
+						newActionList.Add(TOKENS._9 , new ReduceAction ( CreateP_whilestmt  ));
+						newActionList.Add(TOKENS._11 , new ReduceAction ( CreateP_whilestmt  ));
+						actionTable[289] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._1 , new ShiftAction ( 292  ));
+						actionTable[290] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._1 , new ShiftAction ( 293  ));
+						actionTable[291] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ReduceAction ( CreateP1_ifstmt  ));
+						newActionList.Add(TOKENS.id , new ReduceAction ( CreateP1_ifstmt  ));
+						newActionList.Add(TOKENS._5 , new ReduceAction ( CreateP1_ifstmt  ));
+						newActionList.Add(TOKENS._7 , new ReduceAction ( CreateP1_ifstmt  ));
+						newActionList.Add(TOKENS._8 , new ReduceAction ( CreateP1_ifstmt  ));
+						newActionList.Add(TOKENS._9 , new ReduceAction ( CreateP1_ifstmt  ));
+						newActionList.Add(TOKENS._11 , new ReduceAction ( CreateP1_ifstmt  ));
+						actionTable[292] = newActionList;
+						newActionList = new ActionList();
+						newActionList.Add(TOKENS._ERROR , new ReduceAction ( CreateP1_ifstmt  ));
+						newActionList.Add(TOKENS.id , new ReduceAction ( CreateP1_ifstmt  ));
+						newActionList.Add(TOKENS._5 , new ReduceAction ( CreateP1_ifstmt  ));
+						newActionList.Add(TOKENS._7 , new ReduceAction ( CreateP1_ifstmt  ));
+						newActionList.Add(TOKENS._9 , new ReduceAction ( CreateP1_ifstmt  ));
+						newActionList.Add(TOKENS._11 , new ReduceAction ( CreateP1_ifstmt  ));
+						actionTable[293] = newActionList;
+					}
+        public Action GetAction(int state, TOKENS tokenType)
+        {
+            int actionIndex = actionTable[state].IndexOfKey(tokenType);
+            if (actionIndex != -1)
+            {
+                return actionTable[state].Values[actionIndex];
+            }
+            else
+                return new ErrorAction();
+        }
+
+        public delegate void ErrorRoutine(Environment env);
+
+        public delegate NonTerminal NonTerminalCreator();
+
+        // Array of states
+        //write state number here
+		private ActionList[] actionTable = new ActionList[ 294];
+
+		//NonTerminal Creators
+				public NonTerminal  CreateP_assignstmt()
+        {          
+			return new P_assignstmt();           
+        }
+				public NonTerminal  CreateP_boolexpr()
+        {          
+			return new P_boolexpr();           
+        }
+				public NonTerminal  CreateP1_boolexpr()
+        {          
+			return new P1_boolexpr();           
+        }
+				public NonTerminal  CreateP2_boolexpr()
+        {          
+			return new P2_boolexpr();           
+        }
+				public NonTerminal  CreateP3_boolexpr()
+        {          
+			return new P3_boolexpr();           
+        }
+				public NonTerminal  CreateP4_boolexpr()
+        {          
+			return new P4_boolexpr();           
+        }
+				public NonTerminal  CreateP_decl()
+        {          
+			return new P_decl();           
+        }
+				public NonTerminal  CreateP1_decl()
+        {          
+			return new P1_decl();           
+        }
+				public NonTerminal  CreateP_decls()
+        {          
+			return new P_decls();           
+        }
+				public NonTerminal  CreateP1_decls()
+        {          
+			return new P1_decls();           
+        }
+				public NonTerminal  CreateP_declsection()
+        {          
+			return new P_declsection();           
+        }
+				public NonTerminal  CreateP_expr()
+        {          
+			return new P_expr();           
+        }
+				public NonTerminal  CreateP1_expr()
+        {          
+			return new P1_expr();           
+        }
+				public NonTerminal  CreateP2_expr()
+        {          
+			return new P2_expr();           
+        }
+				public NonTerminal  CreateP3_expr()
+        {          
+			return new P3_expr();           
+        }
+				public NonTerminal  CreateP4_expr()
+        {          
+			return new P4_expr();           
+        }
+				public NonTerminal  CreateP5_expr()
+        {          
+			return new P5_expr();           
+        }
+				public NonTerminal  CreateP_Goal()
+        {          
+			return new P_Goal();           
+        }
+				public NonTerminal  CreateP_ifstmt()
+        {          
+			return new P_ifstmt();           
+        }
+				public NonTerminal  CreateP1_ifstmt()
+        {          
+			return new P1_ifstmt();           
+        }
+				public NonTerminal  CreateP_initialvalue()
+        {          
+			return new P_initialvalue();           
+        }
+				public NonTerminal  CreateP1_initialvalue()
+        {          
+			return new P1_initialvalue();           
+        }
+				public NonTerminal  CreateP_inputdecl()
+        {          
+			return new P_inputdecl();           
+        }
+				public NonTerminal  CreateP_operand()
+        {          
+			return new P_operand();           
+        }
+				public NonTerminal  CreateP1_operand()
+        {          
+			return new P1_operand();           
+        }
+				public NonTerminal  CreateP_outputstmt()
+        {          
+			return new P_outputstmt();           
+        }
+				public NonTerminal  CreateP_relexpr()
+        {          
+			return new P_relexpr();           
+        }
+				public NonTerminal  CreateP1_relexpr()
+        {          
+			return new P1_relexpr();           
+        }
+				public NonTerminal  CreateP2_relexpr()
+        {          
+			return new P2_relexpr();           
+        }
+				public NonTerminal  CreateP3_relexpr()
+        {          
+			return new P3_relexpr();           
+        }
+				public NonTerminal  CreateP_stmt()
+        {          
+			return new P_stmt();           
+        }
+				public NonTerminal  CreateP1_stmt()
+        {          
+			return new P1_stmt();           
+        }
+				public NonTerminal  CreateP2_stmt()
+        {          
+			return new P2_stmt();           
+        }
+				public NonTerminal  CreateP3_stmt()
+        {          
+			return new P3_stmt();           
+        }
+				public NonTerminal  CreateP_stmts()
+        {          
+			return new P_stmts();           
+        }
+				public NonTerminal  CreateP1_stmts()
+        {          
+			return new P1_stmts();           
+        }
+				public NonTerminal  CreateP_stmtsection()
+        {          
+			return new P_stmtsection();           
+        }
+				public NonTerminal  CreateP_type()
+        {          
+			return new P_type();           
+        }
+				public NonTerminal  CreateP_vardecl()
+        {          
+			return new P_vardecl();           
+        }
+				public NonTerminal  CreateP_varName()
+        {          
+			return new P_varName();           
+        }
+				public NonTerminal  CreateP_whilestmt()
+        {          
+			return new P_whilestmt();           
+        }
+		
+
+	}
+    enum ACTION_TYPE
+    {
+        Shift, Reduce, Accept, Error, ErrorReduce, ErrorPatternReduce
+    };
+    abstract class Action
+    {
+        public abstract ACTION_TYPE ActionType
+        {
+            get;
+        }
+    }
+    class ShiftAction : Action
+    {
+        public ShiftAction(int sstate)
+        {
+            ShiftState = sstate;
+        }
+        public override ACTION_TYPE ActionType
+        {
+            get
+            {
+                return ACTION_TYPE.Shift;
+            }
+        }
+
+        public int ShiftState;
+    }
+    class ReduceAction : Action
+    {
+        public ReduceAction(ActionTable.NonTerminalCreator ntc)
+        {
+            CreateNonTerminal = ntc;
+        }
+        public override ACTION_TYPE ActionType
+        {
+            get
+            {
+                return ACTION_TYPE.Reduce;
+            }
+        }
+
+        public ActionTable.NonTerminalCreator CreateNonTerminal;
+    }
+    class AcceptAction : Action
+    {
+        public override ACTION_TYPE ActionType
+        {
+            get { return ACTION_TYPE.Accept; }
+        }
+    }
+
+    class ErrorAction : Action
+    {
+        public override ACTION_TYPE ActionType
+        {
+            get { return ACTION_TYPE.Error; }
+        }
+    }
+
+    class ErrorReduceAction : Action
+    {
+        public ErrorReduceAction(ErrorRoutine errRoutine)
+        {
+            ErrRoutine = errRoutine;
+        }
+        public override ACTION_TYPE ActionType
+        {
+            get { return ACTION_TYPE.ErrorReduce; }
+        }
+
+
+        public ErrorRoutine ErrRoutine;
+    }
+
+    class ErrorPatternReduceAction : Action
+    {
+        public ErrorPatternReduceAction(ErrorRoutine errRoutine)
+        {
+            ErrRoutine = errRoutine;
+        }
+
+        public override ACTION_TYPE ActionType
+        {
+            get
+            {
+                return ACTION_TYPE.ErrorPatternReduce;
+            }
+        }
+        public ErrorRoutine ErrRoutine;
+    }
+}

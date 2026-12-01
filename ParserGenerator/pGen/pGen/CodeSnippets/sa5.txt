@@ -1,0 +1,13 @@
+
+        private LexicalAnalyzer la = null;
+        private Terminal tok = null;
+        private Stack<ParseElement> phraseStack = new Stack<ParseElement>();
+        private Stack<int> stateStack = new Stack<int>();
+        private ActionTable actionTable;
+        private GotoTable gotoTable = new GotoTable();
+        private const int ERROR_MAX = 40;
+        private Environment env = null;
+
+		private SortedDictionary<string, TOKENS> inlineTokenMap = new SortedDictionary<string, TOKENS>();
+        //error states
+        //must be sorted

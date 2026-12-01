@@ -1,0 +1,17 @@
+using System;
+using System.Collections.Generic;
+using System.Text;
+using Utilities;
+using System.Diagnostics;
+using System.IO;
+using AttributeVertex = Utilities.WeightedVertex<Parser.NonTerminal.EvaluateAttribute>;
+
+
+namespace Parser
+{
+    public class SyntaxAnalyzer
+    {
+        public SyntaxAnalyzer(TextReader code, Environment environ)
+        {
+            env = environ;
+            la = new LexicalAnalyzer(code, environ);
